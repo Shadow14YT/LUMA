@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMA, S.A. de C.V. | Proyecto 3er Parcial LCIA227 - UPQ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js para gráficos financieros interactivos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            luma: {
+              cream: '#FAF6F0',
+              sand: '#F2E8DC',
+              sandDark: '#E5D5C1',
+              espresso: '#3B2820',
+              espressoLight: '#5C4338',
+              terracotta: '#7E2E2B',
+              terracottaLight: '#9A3D39',
+              gold: '#C5A582',
+              goldDark: '#A6845E',
+              upqNavy: '#14213D',
+              upqRed: '#9B1B30',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Reglas base de presentación y scroll limpio */
+    html, body {
+      background-color: #FAF6F0;
+      color: #3B2820;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Transiciones suaves de diapositiva */
+    .slide-section {
+      display: none;
+      animation: slideFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide-section.active {
+      display: block;
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Barra de desplazamiento elegante */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2E8DC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5A582;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7E2E2B;
+    }
+
+    /* Patrón sutil de fondo */
+    .bg-luma-pattern {
+      background-color: #FAF6F0;
+      background-image: radial-gradient(#C5A582 0.65px, transparent 0.65px);
+      background-size: 24px 24px;
+    }
+
+    /* Acordeón suave */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease-out;
+    }
+    .accordion-item.open .accordion-content {
+      max-height: 2200px;
+      transition: max-height 0.55s ease-in;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Desactivar cualquier opción de impresión si se invocara */
+    @media print {
+      body { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-luma-pattern selection:bg-luma-terracotta selection:text-white">
+
+  <!-- BARRA SUPERIOR DE NAVEGACIÓN EJECUTIVA -->
+  <header class="sticky top-0 z-40 bg-luma-cream/95 backdrop-blur-md border-b border-luma-sandDark shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Identidad Izquierda -->
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" class="lg:hidden p-2.5 rounded-xl bg-luma-sand text-luma-espresso hover:bg-luma-gold/30 transition" aria-label="Abrir índice de diapositivas">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div onclick="goToSlide(0)" class="cursor-pointer flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-luma-espresso text-luma-cream flex items-center justify-center font-serif font-bold text-lg shadow-sm group-hover:bg-luma-terracotta transition">
+            L
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-serif font-bold tracking-wider text-luma-espresso text-base sm:text-lg">LUMA</span>
+              <span class="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-luma-sand text-luma-terracotta border border-luma-gold/40">S.A. de C.V.</span>
+            </div>
+            <p class="text-[11px] text-luma-espressoLight hidden sm:block">UPQ · Comercio Internacional y Aduanas · LCIA227</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicador Central de Diapositiva Actual -->
+      <div class="hidden md:flex flex-col items-center">
+        <span id="headerSlideTag" class="text-[11px] uppercase tracking-widest font-semibold text-luma-terracotta">Diapositiva 1 de 8</span>
+        <span id="headerSlideTitle" class="text-sm font-semibold text-luma-espresso truncate max-w-xs lg:max-w-md">Portada Institucional</span>
+      </div>
+
+      <!-- Controles Rápidos Derecha -->
+      <div class="flex items-center gap-2">
+        <button id="toggleDrawerBtn" class="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-luma-sand text-luma-espresso hover:bg-luma-gold/30 border border-luma-sandDark transition">
+          <i class="fa-solid fa-table-cells-large text-luma-terracotta"></i>
+          <span>Índice</span>
+        </button>
+        <button id="prevBtnTop" onclick="prevSlide()" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-luma-sandDark text-luma-espresso hover:bg-luma-sand disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 text-xs font-semibold shadow-2xs" title="Diapositiva Anterior (Flecha Izquierda)">
+          <i class="fa-solid fa-chevron-left"></i>
+          <span class="hidden sm:inline">Anterior</span>
+        </button>
+        <button id="nextBtnTop" onclick="nextSlide()" class="p-2.5 sm:px-4 sm:py-2 rounded-xl bg-luma-espresso text-luma-cream hover:bg-luma-terracotta disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 text-xs font-semibold shadow-sm" title="Siguiente Diapositiva (Flecha Derecha)">
+          <span class="hidden sm:inline">Siguiente</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso lineal -->
+    <div class="w-full h-1 bg-luma-sand">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-luma-terracotta via-luma-goldDark to-luma-espresso transition-all duration-500" style="width: 12.5%"></div>
+    </div>
+  </header>
+
+  <!-- MENÚ DESPLEGABLE / DRAWER DE NAVEGACIÓN POR SECCIONES -->
+  <div id="navDrawerBackdrop" class="fixed inset-0 z-50 bg-luma-espresso/50 backdrop-blur-xs hidden transition-opacity" onclick="closeNavDrawer()"></div>
+  <aside id="navDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[85vw] bg-luma-cream border-r border-luma-sandDark shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-luma-sandDark flex items-center justify-between bg-luma-sand/50">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Índice Ejecutivo</span>
+        <h2 class="font-serif font-bold text-lg text-luma-espresso">LUMA, S.A. de C.V.</h2>
+      </div>
+      <button onclick="closeNavDrawer()" class="p-2 rounded-xl bg-white text-luma-espresso hover:bg-luma-terracotta hover:text-white transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <nav id="drawerSlideList" class="flex-1 overflow-y-auto p-4 space-y-2">
+      <!-- Generado dinámicamente por JS -->
+    </nav>
+    <div class="p-4 border-t border-luma-sandDark bg-luma-sand/40 text-xs text-luma-espressoLight">
+      <p class="font-semibold text-luma-espresso">Proyecto 3er Parcial · LCIA227</p>
+      <p>Use las teclas <kbd class="px-1.5 py-0.5 bg-white rounded border border-luma-sandDark font-mono">←</kbd> y <kbd class="px-1.5 py-0.5 bg-white rounded border border-luma-sandDark font-mono">→</kbd> para navegar.</p>
+    </div>
+  </aside>
+
+  <!-- CONTENEDOR PRINCIPAL DE DIAPOSITIVAS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24">
+
+    <!-- =====================================================================
+         SECCIÓN 1: PORTADA INSTITUCIONAL
+         ===================================================================== -->
+    <section id="slide-0" class="slide-section active">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-luma-cream via-luma-sand to-luma-sandDark/70 border border-luma-gold/40 shadow-xl p-6 sm:p-10 lg:p-14">
+        <!-- Ondas orgánicas decorativas SVG -->
+        <svg class="absolute -top-20 -right-20 w-80 h-80 text-luma-gold/20 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+          <path d="M44.7,-76.4C58.8,-69.2,71.8,-59.1,79.6,-45.8C87.4,-32.6,90,-16.3,88.5,-0.9C87,14.6,81.4,29.2,72.9,41.8C64.4,54.4,53,65,39.8,72.4C26.6,79.8,11.6,84,-3.1,89.4C-17.8,94.8,-32.2,101.4,-45.1,96.8C-58,92.2,-69.4,76.4,-77.5,60.3C-85.6,44.2,-90.4,27.8,-91.4,11.2C-92.4,-5.4,-89.6,-22.2,-81.4,-36.4C-73.2,-50.6,-59.6,-62.2,-44.9,-69.1C-30.2,-76,-15.1,-78.2,0.3,-78.7C15.7,-79.2,30.6,-83.6,44.7,-76.4Z" transform="translate(100 100)" />
+        </svg>
+        <svg class="absolute -bottom-24 -left-24 w-80 h-80 text-luma-terracotta/10 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+          <path d="M39.5,-67.1C51.9,-60.4,63.2,-51.2,71.5,-39.5C79.8,-27.8,85.1,-13.9,84.4,-0.4C83.7,13.1,77,26.2,68.4,37.6C59.8,49,49.3,58.7,37.1,65.7C24.9,72.7,11,77,-2.5,81.3C-16,85.6,-29.1,89.9,-41.2,84.8C-53.3,79.7,-64.4,65.2,-72.1,50.2C-79.8,35.2,-84.1,19.7,-84.9,4.1C-85.7,-11.5,-83,-27.2,-74.7,-39.9C-66.4,-52.6,-52.5,-62.3,-38.4,-68.2C-24.3,-74.1,-10,-76.2,2.4,-80.4C14.8,-84.6,27.1,-73.8,39.5,-67.1Z" transform="translate(100 100)" />
+        </svg>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <!-- Columna Institucional Izquierda -->
+          <div class="lg:col-span-7 space-y-6">
+            <!-- Emblema Institucional UPQ -->
+            <div class="inline-flex items-center gap-4 bg-white/90 backdrop-blur-xs px-4 py-3 rounded-2xl border border-luma-upqNavy/20 shadow-sm">
+              <div class="w-14 h-14 rounded-full bg-luma-upqNavy flex flex-col items-center justify-center text-white border-4 border-luma-upqRed shadow-inner shrink-0">
+                <span class="font-extrabold text-sm tracking-tighter leading-none">UPQ</span>
+                <span class="text-[7px] uppercase tracking-widest text-luma-gold mt-0.5">Querétaro</span>
+              </div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-luma-upqRed">Formando Talento Automotriz</p>
+                <h2 class="text-sm sm:text-base font-bold text-luma-upqNavy leading-tight">Universidad Politécnica de Querétaro</h2>
+                <p class="text-xs font-medium text-luma-espressoLight">Licenciatura en Comercio Internacional y Aduanas</p>
+              </div>
+            </div>
+
+            <!-- Etiquetas de Materia y Proyecto -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3.5 py-1 rounded-full bg-luma-gold/40 text-luma-espresso font-bold text-xs tracking-widest uppercase border border-luma-gold">
+                  Proyecto 3er Parcial
+                </span>
+                <span class="px-3.5 py-1 rounded-full bg-luma-espresso text-luma-cream font-bold text-xs tracking-widest uppercase">
+                  Grupo / Clave: LCIA227
+                </span>
+              </div>
+
+              <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-luma-espresso tracking-tight leading-none">
+                LUMA<span class="text-luma-terracotta text-2xl sm:text-3xl align-top">®</span>
+                <span class="block text-xl sm:text-2xl lg:text-3xl font-sans font-semibold text-luma-espressoLight mt-2">
+                  S.A. de C.V. · Soluciones Térmicas de Acero Inoxidable
+                </span>
+              </h1>
+              <div class="w-28 h-1.5 rounded-full bg-gradient-to-r from-luma-terracotta to-luma-gold"></div>
+            </div>
+
+            <!-- Información Académica -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div class="bg-white/85 rounded-2xl p-4 border border-luma-sandDark shadow-2xs">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-luma-terracotta flex items-center gap-1.5">
+                  <i class="fa-solid fa-chalkboard-user"></i> Docente Titular
+                </span>
+                <p class="font-semibold text-luma-espresso text-base mt-1">Mtra. Adriana Hernandez Otento</p>
+              </div>
+              <div class="bg-white/85 rounded-2xl p-4 border border-luma-sandDark shadow-2xs">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-luma-terracotta flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-graduate"></i> Integrantes / Socias Fundadoras
+                </span>
+                <ul class="font-semibold text-luma-espresso text-sm mt-1 space-y-0.5">
+                  <li>• Maria Vanessa Resendiz Segura</li>
+                  <li>• Renata Vera Carbajal</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Botón Principal -->
+            <div class="pt-2 flex flex-wrap items-center gap-4">
+              <button onclick="nextSlide()" class="px-7 py-4 rounded-2xl bg-luma-terracotta hover:bg-luma-espresso text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all flex items-center gap-3 group cursor-pointer">
+                <span>Iniciar Presentación Ejecutiva</span>
+                <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+              </button>
+              <button onclick="openNavDrawer()" class="px-5 py-4 rounded-2xl bg-white/90 hover:bg-white text-luma-espresso border border-luma-sandDark font-semibold text-sm transition flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-list-ol text-luma-terracotta"></i>
+                <span>Ver 8 Secciones</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Columna Visual Derecha: Ilustración SVG de Termos LUMA + Resumen Ejecutivo -->
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="w-full max-w-sm bg-white/90 backdrop-blur-xs rounded-3xl p-6 border border-luma-gold/40 shadow-lg text-center relative">
+              <span class="inline-block px-3 py-1 rounded-full bg-luma-sand text-luma-espresso text-[11px] font-bold uppercase tracking-wider mb-4">
+                Línea Insignia · 750 ml Doble Pared
+              </span>
+
+              <!-- Ilustración SVG vectorial de los 3 termos LUMA (Crema, Vino Terracota, Negro Expreso) -->
+              <svg viewBox="0 0 320 230" class="w-full h-52 mx-auto drop-shadow-md" aria-label="Termos térmicos LUMA de acero inoxidable">
+                <!-- Pedestal -->
+                <ellipse cx="160" cy="208" rx="130" ry="16" fill="#E5D5C1" />
+                <rect x="30" y="208" width="260" height="18" rx="6" fill="#D5BFA5" />
+
+                <!-- Termo Izquierdo (Crema Arena) -->
+                <g transform="translate(52, 42) rotate(-5)">
+                  <rect x="6" y="0" width="56" height="14" rx="5" fill="#D8CFC6" stroke="#B8ADA3" stroke-width="1.5"/>
+                  <rect x="4" y="13" width="60" height="10" rx="2" fill="#C4C7CC" />
+                  <path d="M5,23 L63,23 L58,155 C58,161 52,165 34,165 C16,165 10,161 10,155 Z" fill="#EFE7DC" stroke="#D8CBB8" stroke-width="1.5"/>
+                  <text x="34" y="100" text-anchor="middle" fill="#8C7A6B" font-family="serif" font-weight="bold" font-size="10" letter-spacing="2">LUMA</text>
+                </g>
+
+                <!-- Termo Derecho (Negro Expreso) -->
+                <g transform="translate(198, 36) rotate(4)">
+                  <rect x="6" y="0" width="58" height="14" rx="5" fill="#4A4A4A" stroke="#2B2B2B" stroke-width="1.5"/>
+                  <rect x="4" y="13" width="62" height="10" rx="2" fill="#B5B8BD" />
+                  <path d="M5,23 L65,23 L60,160 C60,166 53,170 35,170 C17,170 10,166 10,160 Z" fill="#2A2625" />
+                  <text x="35" y="102" text-anchor="middle" fill="#C5A582" font-family="serif" font-weight="bold" font-size="10" letter-spacing="2">LUMA</text>
+                </g>
+
+                <!-- Termo Central Principal (Terracota / Vino LUMA) -->
+                <g transform="translate(122, 24)">
+                  <!-- Tapa doble consumo -->
+                  <rect x="14" y="0" width="48" height="9" rx="4" fill="#5C2220" />
+                  <rect x="6" y="7" width="64" height="14" rx="5" fill="#8C3633" stroke="#5C2220" stroke-width="1.5"/>
+                  <!-- Aro acero inoxidable 304 -->
+                  <rect x="4" y="20" width="68" height="11" rx="2" fill="url(#steelGrad)" />
+                  <!-- Cuerpo térmico -->
+                  <path d="M5,31 L71,31 L65,175 C65,182 57,186 38,186 C19,186 11,182 11,175 Z" fill="#7E2E2B" />
+                  <!-- Brillo sutil -->
+                  <path d="M15,36 L22,36 L19,172 L13,172 Z" fill="#FFFFFF" opacity="0.12" />
+                  <text x="38" y="112" text-anchor="middle" fill="#FAF6F0" font-family="serif" font-weight="bold" font-size="12" letter-spacing="2.5">LUMA</text>
+                </g>
+
+                <defs>
+                  <linearGradient id="steelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#B0B4B9"/>
+                    <stop offset="50%" stop-color="#E6E9ED"/>
+                    <stop offset="100%" stop-color="#9EA3A8"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              <div class="mt-4 grid grid-cols-3 gap-2 pt-4 border-t border-luma-sandDark text-center">
+                <div>
+                  <span class="block text-xs text-luma-espressoLight">Capital Social</span>
+                  <span class="font-bold text-sm text-luma-espresso">$2.78 MDP</span>
+                </div>
+                <div>
+                  <span class="block text-xs text-luma-espressoLight">Producción Mes</span>
+                  <span class="font-bold text-sm text-luma-terracotta">3,000 pzas</span>
+                </div>
+                <div>
+                  <span class="block text-xs text-luma-espressoLight">RFC Activo</span>
+                  <span class="font-bold text-xs text-luma-espresso">LUM261101SAT</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: IDENTIDAD CORPORATIVA Y FILOSOFÍA
+         ===================================================================== -->
+    <section id="slide-1" class="slide-section">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Sección 02 · Perfil Corporativo</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-luma-espresso mt-1">Identidad Corporativa y Filosofía</h2>
+        </div>
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-luma-sand text-luma-espresso text-xs font-semibold border border-luma-sandDark">
+          <i class="fa-regular fa-clock text-luma-terracotta"></i> Jornada Operativa: 8:00 am a 4:00 pm
+        </span>
+      </div>
+
+      <!-- Tarjeta Principal: Descripción de la Empresa -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm mb-6">
+        <div class="flex flex-col lg:flex-row gap-6 justify-between">
+          <div class="space-y-3 lg:max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-luma-terracotta/10 text-luma-terracotta text-xs font-bold">
+              <i class="fa-solid fa-building"></i> Constitución Mercantil & Operación
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-luma-espresso">LUMA, S.A. DE C.V.</h3>
+            <p class="text-sm sm:text-base text-luma-espressoLight leading-relaxed">
+              <strong class="text-luma-espresso">LUMA, S.A. DE C.V.</strong> es una sociedad mercantil mexicana constituida bajo la modalidad de <strong class="text-luma-espresso">Sociedad Anónima de Capital Variable (S.A. de C.V.)</strong>, con domicilio fiscal y operativo en <strong class="text-luma-espresso">Parque Industrial Benito Juárez, en Santiago de Querétaro, Av. 5 de Febrero 1728, Jurica, C.P. 76100, Santiago de Querétaro, Qro., México</strong>, y amparada bajo el permiso de denominación ante la Secretaría de Economía con <strong class="text-luma-terracotta">CUD A202609151136025847</strong> (septiembre de 2026).
+            </p>
+            <p class="text-sm sm:text-base text-luma-espressoLight leading-relaxed">
+              Empresa dedicada a la fabricación y comercialización de termos reutilizables de acero inoxidable, ofreciendo productos resistentes, modernos y de calidad que permiten conservar bebidas frías y calientes, mediante procesos de producción, ensamble y control de calidad, satisfaciendo las necesidades de consumidores que buscan alternativas prácticas y reutilizables para el consumo diario de bebidas.
+            </p>
+          </div>
+
+          <!-- Ficha rápida lateral -->
+          <div class="lg:w-80 shrink-0 bg-luma-cream rounded-2xl p-5 border border-luma-gold/40 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-luma-terracotta border-b border-luma-sandDark pb-2">Ficha de Identificación</h4>
+            <div class="text-xs space-y-2.5">
+              <div>
+                <span class="text-luma-espressoLight block">Denominación Social</span>
+                <span class="font-bold text-luma-espresso">LUMA, S.A. DE C.V.</span>
+              </div>
+              <div>
+                <span class="text-luma-espressoLight block">Permiso Secretaría de Economía</span>
+                <span class="font-mono font-bold text-luma-terracotta">CUD A202609151136025847</span>
+              </div>
+              <div>
+                <span class="text-luma-espressoLight block">Ubicación Fiscal y Planta</span>
+                <span class="font-semibold text-luma-espresso">Parque Industrial Benito Juárez, Av. 5 de Febrero 1728, Jurica, C.P. 76100, Querétaro, Qro.</span>
+              </div>
+              <div>
+                <span class="text-luma-espressoLight block">Horario de Jornada Laboral</span>
+                <span class="font-bold text-luma-espresso">8:00 am a 4:00 pm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Misión y Visión -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-gradient-to-br from-luma-espresso to-luma-espressoLight text-luma-cream rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+          <i class="fa-solid fa-bullseye text-6xl text-white/5 absolute -bottom-2 -right-2"></i>
+          <div class="w-11 h-11 rounded-2xl bg-luma-terracotta flex items-center justify-center text-white mb-4 shadow">
+            <i class="fa-solid fa-compass text-lg"></i>
+          </div>
+          <h3 class="font-serif text-2xl font-bold text-luma-gold mb-3">Misión</h3>
+          <p class="text-sm sm:text-base text-luma-cream/95 leading-relaxed">
+            Diseñar, fabricar, ensamblar y comercializar termos de agua térmicos de acero inoxidable tipo Owala, funcionales y de alta durabilidad, que combinen retención térmica confiable, practicidad de uso diario y diseño moderno, brindando a nuestros clientes una hidratación segura y sustentable en su rutina diaria, deportiva y laboral.
+          </p>
+        </div>
+
+        <div class="bg-gradient-to-br from-luma-terracotta to-[#61211F] text-luma-cream rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+          <i class="fa-solid fa-eye text-6xl text-white/5 absolute -bottom-2 -right-2"></i>
+          <div class="w-11 h-11 rounded-2xl bg-luma-espresso flex items-center justify-center text-luma-gold mb-4 shadow">
+            <i class="fa-solid fa-mountain-sun text-lg"></i>
+          </div>
+          <h3 class="font-serif text-2xl font-bold text-luma-sand mb-3">Visión</h3>
+          <p class="text-sm sm:text-base text-luma-cream/95 leading-relaxed">
+            Consolidarnos como una empresa mexicana referente en el diseño y comercialización de termos y soluciones de hidratación reutilizable en el Bajío y el comercio digital nacional hacia 2030, reconocida por la calidad de sus materiales, innovación en acabados y procesos operativos eficientes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Valores Corporativos Interactivos -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-luma-espresso">Valores Corporativos</h3>
+            <p class="text-xs sm:text-sm text-luma-espressoLight">Pilares éticos y operativos que rigen cada proceso en LUMA (haz clic en cada valor para resaltar)</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="valoresGrid">
+          <!-- Calidad -->
+          <div onclick="highlightValor(this)" class="valor-card cursor-pointer rounded-2xl p-5 bg-luma-cream border-2 border-luma-terracotta shadow-sm transition-all">
+            <div class="w-10 h-10 rounded-xl bg-luma-terracotta text-white flex items-center justify-center mb-3">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <h4 class="font-bold text-luma-espresso text-base mb-1.5">Calidad</h4>
+            <p class="text-xs text-luma-espressoLight leading-relaxed">
+              Cuidamos cada componente y etapa del proceso desde el acero inoxidable de grado alimenticio y los sellos de silicón hasta el acabado final para entregar termos resistentes y sin fugas.
+            </p>
+          </div>
+          <!-- Innovación -->
+          <div onclick="highlightValor(this)" class="valor-card cursor-pointer rounded-2xl p-5 bg-luma-cream/60 border border-luma-sandDark hover:border-luma-gold transition-all">
+            <div class="w-10 h-10 rounded-xl bg-luma-espresso text-luma-gold flex items-center justify-center mb-3">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <h4 class="font-bold text-luma-espresso text-base mb-1.5">Innovación</h4>
+            <p class="text-xs text-luma-espressoLight leading-relaxed">
+              Incorporamos diseños prácticos, combinaciones de color actuales y opciones de personalización que responden a las tendencias de consumo y estilo de vida.
+            </p>
+          </div>
+          <!-- Sustentabilidad -->
+          <div onclick="highlightValor(this)" class="valor-card cursor-pointer rounded-2xl p-5 bg-luma-cream/60 border border-luma-sandDark hover:border-luma-gold transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center mb-3">
+              <i class="fa-solid fa-leaf"></i>
+            </div>
+            <h4 class="font-bold text-luma-espresso text-base mb-1.5">Sustentabilidad</h4>
+            <p class="text-xs text-luma-espressoLight leading-relaxed">
+              Promovemos el uso de botellas reutilizables de larga vida útil para reducir el consumo de plásticos de un solo uso.
+            </p>
+          </div>
+          <!-- Responsabilidad -->
+          <div onclick="highlightValor(this)" class="valor-card cursor-pointer rounded-2xl p-5 bg-luma-cream/60 border border-luma-sandDark hover:border-luma-gold transition-all">
+            <div class="w-10 h-10 rounded-xl bg-luma-goldDark text-white flex items-center justify-center mb-3">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <h4 class="font-bold text-luma-espresso text-base mb-1.5">Responsabilidad</h4>
+            <p class="text-xs text-luma-espressoLight leading-relaxed">
+              Cumplimos con los estándares operativos, sanitarios, laborales, fiscales y contables en cada operación de la empresa.
+            </p>
+          </div>
+          <!-- Compromiso y trabajo en equipo -->
+          <div onclick="highlightValor(this)" class="valor-card cursor-pointer rounded-2xl p-5 bg-luma-cream/60 border border-luma-sandDark hover:border-luma-gold transition-all">
+            <div class="w-10 h-10 rounded-xl bg-luma-terracottaLight text-white flex items-center justify-center mb-3">
+              <i class="fa-solid fa-people-group"></i>
+            </div>
+            <h4 class="font-bold text-luma-espresso text-base mb-1.5">Compromiso y Equipo</h4>
+            <p class="text-xs text-luma-espressoLight leading-relaxed">
+              Fomentamos la coordinación entre compras, almacenes, producción, ventas y administración para mantener entregas oportunas y costos controlados.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 3: MARCO LEGAL, ACTA CONSTITUTIVA Y SITUACIÓN FISCAL (SAT)
+         ===================================================================== -->
+    <section id="slide-2" class="slide-section">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Sección 03 · Constitución Mercantil & Registro Fiscal</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-luma-espresso mt-1">Marco Legal, Acta Constitutiva y SAT</h2>
+      </div>
+
+      <!-- Sub-pestañas interactivas -->
+      <div class="flex flex-wrap gap-2 mb-6" role="tablist">
+        <button onclick="switchLegalTab('notarial', this)" class="legal-tab-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-luma-espresso text-luma-cream shadow-sm transition cursor-pointer">
+          1. Datos Notariales y Generales
+        </button>
+        <button onclick="switchLegalTab('sat', this)" class="legal-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-luma-espresso border border-luma-sandDark hover:bg-luma-sand transition cursor-pointer">
+          2. Constancia de Situación Fiscal (SAT)
+        </button>
+        <button onclick="switchLegalTab('estatutos', this)" class="legal-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-luma-espresso border border-luma-sandDark hover:bg-luma-sand transition cursor-pointer">
+          3. Estatutos Sociales (Cap. I - X)
+        </button>
+        <button onclick="switchLegalTab('transitorios', this)" class="legal-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-luma-espresso border border-luma-sandDark hover:bg-luma-sand transition cursor-pointer">
+          4. Transitorios y Capital Inicial
+        </button>
+      </div>
+
+      <!-- TAB 1: DATOS NOTARIALES Y GENERALES -->
+      <div id="legal-tab-notarial" class="legal-tab-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-luma-sandDark pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Instrumento Público Notarial</span>
+                <h3 class="font-serif text-2xl font-bold text-luma-espresso">Expediente: 5249.26</h3>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-xl bg-luma-sand text-luma-espresso font-bold text-xs">
+                1 de Noviembre de 2026
+              </span>
+            </div>
+
+            <p class="text-sm text-luma-espressoLight leading-relaxed">
+              En la Ciudad de <strong class="text-luma-espresso">Santiago de Querétaro, Estado de Querétaro</strong>, a los <strong class="text-luma-espresso">1 días del mes de noviembre del año 2026</strong>, ante el <strong class="text-luma-espresso">Licenciado Alejandro Esquivel Macedo</strong>, Notario Titular asignado para ejercer en la <strong class="text-luma-espresso">Notaría número 8 (ocho)</strong> de la Demarcación Notarial de esta ciudad, comparecen las señoras <strong class="text-luma-espresso">Maria Vanessa Resendiz Segura</strong> y <strong class="text-luma-espresso">Renata Vera Carbajal</strong> para formalizar la constitución de <strong class="text-luma-terracotta">LUMA S.A. de C.V.</strong>
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-luma-cream border border-luma-gold/40">
+                <span class="text-[11px] font-bold uppercase text-luma-terracotta">Socia Compareciente 1</span>
+                <p class="font-bold text-luma-espresso text-base mt-0.5">Maria Vanessa Resendiz Segura</p>
+                <p class="text-xs text-luma-espressoLight mt-1">Nacionalidad: Mexicana por nacimiento · Originaria de Querétaro</p>
+                <p class="text-xs font-mono font-bold text-luma-espresso mt-1">RFC: ROSM060621SAT</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-luma-cream border border-luma-gold/40">
+                <span class="text-[11px] font-bold uppercase text-luma-terracotta">Socia Compareciente 2</span>
+                <p class="font-bold text-luma-espresso text-base mt-0.5">Renata Vera Carbajal</p>
+                <p class="text-xs text-luma-espressoLight mt-1">Nacionalidad: Mexicana por nacimiento</p>
+                <p class="text-xs font-mono font-bold text-luma-espresso mt-1">RFC: VECR070326SAT</p>
+              </div>
+            </div>
+
+            <!-- Antecedentes y Certificaciones -->
+            <div class="space-y-3 pt-2">
+              <div class="p-4 rounded-2xl bg-luma-sand/50 border border-luma-sandDark">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-luma-espresso mb-1">Antecedentes (Permiso Secretaría de Economía)</h4>
+                <p class="text-xs text-luma-espressoLight">
+                  Denominación autorizada: <strong>LUMA S.A. de C.V.</strong> | RFC: <strong>LUM261101SAT</strong> | Clave Única del Documento (CUD): <strong class="text-luma-terracotta">A202609151136025847</strong> de fecha 1 de Noviembre de 2026. Primer testimonio expedido a <strong>Maria Vanessa Resendiz Segura</strong>.
+                </p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-white border border-luma-sandDark">
+                  <strong class="text-luma-espresso block mb-1"><i class="fa-solid fa-gavel text-luma-terracotta mr-1"></i> Protesta de Ley</strong>
+                  <span class="text-luma-espressoLight">Apercibimiento conforme a la Ley del Notariado y Código Penal del Estado sobre conducirse con verdad.</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white border border-luma-sandDark">
+                  <strong class="text-luma-espresso block mb-1"><i class="fa-solid fa-shield-halved text-luma-terracotta mr-1"></i> Aviso de Privacidad</strong>
+                  <span class="text-luma-espressoLight">Protección de datos conforme a la LFPDPPP y Artículo 68 de la Ley del Notariado del Estado de Querétaro.</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white border border-luma-sandDark">
+                  <strong class="text-luma-espresso block mb-1"><i class="fa-solid fa-file-shield text-luma-terracotta mr-1"></i> Certificación Antilavado</strong>
+                  <span class="text-luma-espressoLight">Actividad vulnerable sujeta a la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita (17 de julio de 2013).</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta Fe Pública -->
+          <div class="bg-luma-espresso text-luma-cream rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-md">
+            <div class="space-y-4">
+              <div class="w-12 h-12 rounded-2xl bg-luma-gold/20 border border-luma-gold flex items-center justify-center text-luma-gold text-xl">
+                <i class="fa-solid fa-stamp"></i>
+              </div>
+              <span class="text-xs font-bold uppercase tracking-widest text-luma-gold">Fe Pública Notarial</span>
+              <h3 class="font-serif text-2xl font-bold">Notaría Pública No. 8</h3>
+              <p class="text-xs text-luma-sand/90 leading-relaxed">
+                Demarcación Notarial de Santiago de Querétaro, Querétaro. Autorización definitiva y gestión de inscripción en el Registro Público del Comercio.
+              </p>
+              <div class="border-t border-white/15 pt-4 space-y-2 text-xs">
+                <p><span class="text-luma-gold">Notario Titular:</span> Lic. Alejandro Esquivel Macedo</p>
+                <p><span class="text-luma-gold">Expediente:</span> 5249.26</p>
+                <p><span class="text-luma-gold">Fecha de Otorgamiento:</span> 01 de Noviembre de 2026</p>
+              </div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/15 text-center">
+              <p class="font-serif italic text-luma-gold text-sm">"DOY FE."</p>
+              <p class="text-[11px] text-luma-sand/70 mt-1">Firmado y ratificado por las otorgantes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CONSTANCIA DE SITUACIÓN FISCAL (SAT) -->
+      <div id="legal-tab-sat" class="legal-tab-panel hidden">
+        <div class="bg-white rounded-3xl border border-luma-sandDark shadow-md overflow-hidden">
+          <!-- Encabezado oficial estilo SAT / Hacienda -->
+          <div class="bg-gradient-to-r from-[#5B1D28] via-[#6F2232] to-luma-espresso text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-landmark"></i>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-luma-gold font-bold">Secretaría de Hacienda y Crédito Público · SAT</p>
+                <h3 class="font-serif text-xl sm:text-2xl font-bold">Constancia de Situación Fiscal & Cédula CIF</h3>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-xs font-bold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ESTATUS: ACTIVO
+              </span>
+              <p class="text-xs font-mono text-white/80 mt-1">Folio: J0331970402123</p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Cédula QR Visual -->
+            <div class="lg:col-span-4 bg-luma-cream rounded-2xl p-6 border border-luma-sandDark flex flex-col items-center justify-center text-center">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-luma-espressoLight mb-3">Cédula de Identificación Fiscal</span>
+              <!-- QR estilizado SVG -->
+              <div class="w-36 h-36 bg-white p-3 rounded-2xl border border-luma-sandDark shadow-2xs flex items-center justify-center">
+                <svg viewBox="0 0 100 100" class="w-full h-full text-luma-espresso" fill="currentColor">
+                  <rect x="5" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                  <rect x="13" y="13" width="12" height="12"/>
+                  <rect x="67" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                  <rect x="75" y="13" width="12" height="12"/>
+                  <rect x="5" y="67" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                  <rect x="13" y="75" width="12" height="12"/>
+                  <rect x="42" y="8" width="8" height="8"/><rect x="54" y="16" width="8" height="14"/>
+                  <rect x="10" y="42" width="14" height="8"/><rect x="32" y="40" width="16" height="16"/>
+                  <rect x="56" y="44" width="12" height="8"/><rect x="76" y="42" width="16" height="12"/>
+                  <rect x="44" y="66" width="10" height="14"/><rect x="64" y="64" width="14" height="10"/>
+                  <rect x="82" y="78" width="12" height="14"/><rect x="58" y="84" width="16" height="10"/>
+                </svg>
+              </div>
+              <p class="font-mono font-extrabold text-lg text-luma-terracotta mt-3">LUM261101SAT</p>
+              <p class="text-xs font-bold text-luma-espresso">LUMA S.A DE C.V</p>
+              <p class="text-[11px] text-luma-espressoLight mt-1">Valida tu información fiscal · SAT México</p>
+            </div>
+
+            <!-- Tablas Oficiales SAT -->
+            <div class="lg:col-span-8 space-y-6">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-luma-terracotta mb-3">Datos de Identificación del Contribuyente</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div class="p-3.5 rounded-xl bg-luma-cream/70 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">RFC</span>
+                    <span class="font-mono font-bold text-luma-espresso">LUM261101SAT</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-luma-cream/70 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Denominación / Razón Social</span>
+                    <span class="font-bold text-luma-espresso">LUMA S.A DE C.V</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-luma-cream/70 border border-luma-sandDark sm:col-span-2">
+                    <span class="text-xs text-luma-espressoLight block">Régimen Fiscal</span>
+                    <span class="font-bold text-luma-espresso">SOCIEDAD ANÓNIMA DE CAPITAL VARIABLE</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-luma-cream/70 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Fecha Inicio de Operaciones</span>
+                    <span class="font-bold text-luma-espresso">1 DE NOVIEMBRE DEL 2026</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-luma-cream/70 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Estatus en el Padrón / Último Cambio</span>
+                    <span class="font-bold text-emerald-800">ACTIVO (1 DE NOVIEMBRE DEL 2026)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-luma-terracotta mb-3">Datos de Ubicación Fiscal</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                  <div class="p-3 rounded-xl bg-luma-sand/40 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Código Postal</span>
+                    <span class="font-bold text-luma-espresso">76100</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-luma-sand/40 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Tipo y Nombre Vialidad</span>
+                    <span class="font-bold text-luma-espresso">Avenida Av. 5 de Febrero</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-luma-sand/40 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Número Exterior / Interior</span>
+                    <span class="font-bold text-luma-espresso">1728 / S/N</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-luma-sand/40 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Colonia</span>
+                    <span class="font-bold text-luma-espresso">Jurica</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-luma-sand/40 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Localidad</span>
+                    <span class="font-bold text-luma-espresso">Santiago de Querétaro</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-luma-sand/40 border border-luma-sandDark">
+                    <span class="text-xs text-luma-espressoLight block">Municipio / Demarcación</span>
+                    <span class="font-bold text-luma-espresso">Querétaro</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ESTATUTOS SOCIALES (ACORDEÓN CAPÍTULOS I AL X) -->
+      <div id="legal-tab-estatutos" class="legal-tab-panel hidden space-y-3">
+        <div class="bg-luma-sand/60 rounded-2xl p-4 border border-luma-sandDark flex flex-wrap items-center justify-between gap-2 mb-2">
+          <p class="text-xs sm:text-sm font-semibold text-luma-espresso">
+            <i class="fa-solid fa-book-open text-luma-terracotta mr-1.5"></i> Estatutos Sociales completos organizados por Capítulos (Artículos 1° al 26°). Haz clic en cada capítulo para desplegar.
+          </p>
+          <button onclick="toggleAllEstatutos()" class="px-3 py-1.5 rounded-lg bg-white text-xs font-bold text-luma-espresso border border-luma-sandDark hover:bg-luma-espresso hover:text-white transition cursor-pointer">
+            Expandir / Contraer Todos
+          </button>
+        </div>
+
+        <div id="estatutosAccordion" class="space-y-3">
+          <!-- Cap I -->
+          <div class="accordion-item open bg-white rounded-2xl border border-luma-sandDark overflow-hidden shadow-2xs">
+            <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-luma-cream/60 transition cursor-pointer">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-luma-terracotta">Capítulo Primero · Artículos 1° al 5°</span>
+                <h4 class="font-serif font-bold text-lg text-luma-espresso">Denominación, Nacionalidad, Domicilio, Duración y Objeto Social</h4>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-chevron text-luma-espressoLight transition-transform duration-300"></i>
+            </button>
+            <div class="accordion-content px-5 pb-5 text-xs sm:text-sm text-luma-espressoLight space-y-3 border-t border-luma-sand">
+              <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <p><strong class="text-luma-espresso">Art. 1° Denominación:</strong> "LUMA S.A. de C.V.", seguida siempre de las palabras Sociedad Anónima de Capital Variable o sus abreviaturas S.A. DE C.V.</p>
+                <p><strong class="text-luma-espresso">Art. 2° Nacionalidad:</strong> Mexicana, con <em>cláusula de exclusión de extranjeros</em> (no admitirá directa ni indirectamente socios o accionistas extranjeros).</p>
+                <p><strong class="text-luma-espresso">Art. 3° Domicilio:</strong> Parque Industrial Benito Juárez, Av. 5 de Febrero 1728, Jurica, C.P. 76100, Santiago de Querétaro, Qro., México.</p>
+                <p><strong class="text-luma-espresso">Art. 4° Duración:</strong> 1 mes, de conformidad con la fracción IV del artículo 6 de la Ley General de Sociedades Mercantiles.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-luma-cream/80 border border-luma-sandDark space-y-2">
+                <strong class="text-luma-espresso block">Art. 5° Objeto Social (Fracciones I - V y Actividades a - n):</strong>
+                <ul class="list-disc pl-5 space-y-1 text-xs">
+                  <li><strong>I-V:</strong> Diseño, desarrollo, fabricación y producción de termos reutilizables; compra, venta, distribución; contratación de proveedores nacionales y extranjeros; importación y exportación de termos, materiales y componentes; promoción y comercio electrónico nacional e internacional.</li>
+                  <li><strong>a) Comercialización y e-commerce:</strong> Distribución mayorista, tiendas físicas, plataformas digitales y apps móviles de termos de acero inoxidable, tapas intercambiables y repuestos.</li>
+                  <li><strong>b) Importación y exportación:</strong> Materias primas (acero inoxidable grado alimenticio, polímeros, siliconas, aislantes), productos terminados, maquinaria y gestiones aduaneras y logísticas.</li>
+                  <li><strong>c) Fabricación y personalización:</strong> Inyección, troquelado, aislamiento al vacío, ensamble, grabado láser, serigrafía, sublimación, recubrimiento en polvo (powder coating) y control de calidad sanitario.</li>
+                  <li><strong>d) Maquinaria, moldes y equipo:</strong> Adquisición, arrendamiento y operación de líneas de ensamble, equipos de grabado y unidades de transporte.</li>
+                  <li><strong>e) Puntos de venta e instalaciones:</strong> Montaje de showrooms, islas comerciales, almacenes y plantas de producción.</li>
+                  <li><strong>f) Transporte y logística:</strong> Carga, descarga, almacenamiento, paquetería, cumplimiento de pedidos y manejo de inventarios.</li>
+                  <li><strong>g - h) Contratos y licitaciones:</strong> Contratos de suministro, maquila, personalización corporativa y participación en licitaciones públicas y privadas.</li>
+                  <li><strong>i - j) Bienes y propiedad industrial:</strong> Adquisición/arrendamiento de inmuebles; registro y explotación de marcas, patentes, diseños industriales y secretos industriales.</li>
+                  <li><strong>k - n) Financiamiento, participación y compliance:</strong> Obtención de créditos, participación en sociedades mexicanas, contratación de personal especializado (contable, jurídico, aduanal) y actos complementarios lícitos.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cap II -->
+          <div class="accordion-item bg-white rounded-2xl border border-luma-sandDark overflow-hidden shadow-2xs">
+            <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-luma-cream/60 transition cursor-pointer">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-luma-terracotta">Capítulo Segundo · Artículos 6° al 10°</span>
+                <h4 class="font-serif font-bold text-lg text-luma-espresso">Capital Social, Acciones y Variaciones de Capital</h4>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-chevron text-luma-espressoLight transition-transform duration-300"></i>
+            </button>
+            <div class="accordion-content px-5 pb-5 text-xs sm:text-sm text-luma-espressoLight space-y-2 border-t border-luma-sand">
+              <div class="pt-3 space-y-2">
+                <p><strong class="text-luma-espresso">Art. 6° Capital Variable:</strong> Mínimo fijo de <strong>$50,000.00 MXN</strong> (Cincuenta Mil Pesos 00/100 M.N.). Susceptible de aumentos o disminuciones acordados por la Asamblea General Ordinaria sin reforma de estatutos, respetando derecho de preferencia (incisos a, b, c, d; Arts. 125, 135 y 220 LGSM).</p>
+                <p><strong class="text-luma-espresso">Art. 7° Acciones Serie "A":</strong> Acciones comunes nominativas con valor nominal de <strong>$1,000.00 MXN</strong> cada una, con iguales derechos y obligaciones.</p>
+                <p><strong class="text-luma-espresso">Art. 8° Exclusividad Mexicana:</strong> Totalidad del capital suscrito por mexicanos o sociedades con cláusula de exclusión de extranjeros (Art. 27 Constitucional).</p>
+                <p><strong class="text-luma-espresso">Art. 9° y 10° Mayoría y Registro:</strong> Variaciones acordadas por mayoría mínima del <strong>51%</strong> del capital social (Art. 190 LGSM) e inscritas en el Libro Especial de Registro de Variaciones de Capital.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cap III -->
+          <div class="accordion-item bg-white rounded-2xl border border-luma-sandDark overflow-hidden shadow-2xs">
+            <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-luma-cream/60 transition cursor-pointer">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-luma-terracotta">Capítulo Tercero · Artículos 11° al 14°</span>
+                <h4 class="font-serif font-bold text-lg text-luma-espresso">Gobierno, Administración y Facultades de Apoderados</h4>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-chevron text-luma-espressoLight transition-transform duration-300"></i>
+            </button>
+            <div class="accordion-content px-5 pb-5 text-xs sm:text-sm text-luma-espressoLight space-y-2 border-t border-luma-sand">
+              <div class="pt-3 space-y-2">
+                <p><strong class="text-luma-espresso">Art. 11° y 12° Órgano de Administración:</strong> Consejo de Administración (Presidente, Secretario, Tesorero) o Administrador Único. Minorías con al menos 50% pueden designar un Consejero. Garantía de manejo de <strong>$1,000.00 MXN</strong> o 1 acción.</p>
+                <p><strong class="text-luma-espresso">Art. 13° Facultades Amplias (Art. 2,554 CCF y Art. 2,450 CCQ):</strong> (I) Poder General para Pleitos y Cobranzas (incluyendo representación laboral Art. 692, 873 LFT, mercantil oral Art. 1390 bis 21, amparo); (II) Poder General para Actos de Administración (IMSS, INFONAVIT, SAR, SAT, SHCP, trámites aduanales y permisos de importación/exportación, registro de marcas); (III) Poder General para Actos de Dominio; (IV) Suscripción y aval de Títulos de Crédito (Art. 9° LGTOC); (V) Administración de Cuentas Bancarias.</p>
+                <p><strong class="text-luma-espresso">Art. 14° Auxiliares:</strong> Facultad para designar Director General o Gerentes con la misma garantía de manejo.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cap IV, V y VI -->
+          <div class="accordion-item bg-white rounded-2xl border border-luma-sandDark overflow-hidden shadow-2xs">
+            <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-luma-cream/60 transition cursor-pointer">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-luma-terracotta">Capítulos Cuarto, Quinto y Sexto · Artículos 15° al 18°</span>
+                <h4 class="font-serif font-bold text-lg text-luma-espresso">Vigilancia (Comisario), Información Financiera y Asambleas</h4>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-chevron text-luma-espressoLight transition-transform duration-300"></i>
+            </button>
+            <div class="accordion-content px-5 pb-5 text-xs sm:text-sm text-luma-espressoLight space-y-2 border-t border-luma-sand">
+              <div class="pt-3 space-y-2">
+                <p><strong class="text-luma-espresso">Cap. IV (Art. 15° Comisarios):</strong> Vigilancia a cargo de uno o varios Comisarios (Arts. 165 y 166 LGSM). Accionistas con 25% tienen derecho a designar otro. Garantía de $1,000.00 MXN o 1 acción.</p>
+                <p><strong class="text-luma-espresso">Cap. V (Art. 16° y 17° Información Financiera y Utilidades):</strong> Informe anual dentro de los 3 meses siguientes al cierre (Art. 172 LGSM). Del reparto de utilidades se separa mínimo el <strong>5% para Fondo de Reserva</strong> hasta alcanzar la quinta parte del capital social, más fondo de reinversión y distribución proporcional del remanente.</p>
+                <p><strong class="text-luma-espresso">Cap. VI (Art. 18° Asambleas de Accionistas):</strong> Órgano supremo. Ordinarias (anual dentro de los primeros 4 meses; quórum 1ª conv. <strong>51%</strong>) y Extraordinarias (Art. 182 LGSM; quórum 1ª conv. <strong>75%</strong>, 2ª conv. <strong>51%</strong>). Convocatoria en sistema electrónico de la Secretaría de Economía con <strong>15 días</strong> de anticipación (Art. 186 LGSM).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cap VII, VIII, IX y X -->
+          <div class="accordion-item bg-white rounded-2xl border border-luma-sandDark overflow-hidden shadow-2xs">
+            <button onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-luma-cream/60 transition cursor-pointer">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-luma-terracotta">Capítulos Séptimo al Décimo · Artículos 19° al 26°</span>
+                <h4 class="font-serif font-bold text-lg text-luma-espresso">Disolución, Liquidación, Jurisdicción, Ejercicios y Cumplimiento Normativo</h4>
+              </div>
+              <i class="fa-solid fa-chevron-down accordion-chevron text-luma-espressoLight transition-transform duration-300"></i>
+            </button>
+            <div class="accordion-content px-5 pb-5 text-xs sm:text-sm text-luma-espressoLight space-y-2 border-t border-luma-sand">
+              <div class="pt-3 space-y-2">
+                <p><strong class="text-luma-espresso">Cap. VII (Arts. 19° - 23° Disolución y Liquidación):</strong> Disolución por acuerdo de Asamblea Extraordinaria o causas legales; nombramiento de liquidadores con 12 facultades expresas (Fracciones I-XII), elaboración de balance final, distribución del haber social y cancelación en el Registro Público de Comercio.</p>
+                <p><strong class="text-luma-espresso">Cap. VIII (Art. 24° Jurisdicción):</strong> Sometimiento expreso a los tribunales de la ciudad de Santiago de Querétaro, Querétaro.</p>
+                <p><strong class="text-luma-espresso">Cap. IX (Art. 25° Ejercicios Sociales):</strong> Años naturales (Art. 8-A LGSM); primer ejercicio irregular desde la constitución hasta el 31 de diciembre.</p>
+                <p><strong class="text-luma-espresso">Cap. X (Art. 26° Cumplimiento Normativo):</strong> Implementación obligatoria desde el inicio de operaciones de un Programa de Cumplimiento Normativo (Compliance) y manuales éticos y de prevención del delito.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TRANSITORIOS Y CAPITAL INICIAL -->
+      <div id="legal-tab-transitorios" class="legal-tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Tabla de Aportaciones Transitorio Primero -->
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm">
+            <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Artículo Primero Transitorio</span>
+            <h3 class="font-serif text-2xl font-bold text-luma-espresso mt-1 mb-2">Integración del Capital Social Inicial</h3>
+            <p class="text-xs text-luma-espressoLight mb-4">
+              Capital mínimo fijo de $50,000.00 MXN (100 acciones Serie "A" de $1,000.00 c/u) y aportaciones totales íntegramente suscritas y exhibidas por <strong>$2,780,000.00 MXN</strong>:
+            </p>
+
+            <div class="overflow-x-auto rounded-2xl border border-luma-sandDark">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-luma-espresso text-luma-cream text-xs uppercase tracking-wider">
+                    <th class="py-3 px-4">Accionista / Concepto Aportado</th>
+                    <th class="py-3 px-4">Naturaleza</th>
+                    <th class="py-3 px-4 text-right">Capital (MXN)</th>
+                    <th class="py-3 px-4 text-right">% Part.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-luma-sand">
+                  <tr class="hover:bg-luma-cream/60">
+                    <td class="py-3 px-4 font-bold text-luma-espresso">Renata Vera Carbajal</td>
+                    <td class="py-3 px-4 text-xs text-luma-espressoLight">Numerario (Banco)</td>
+                    <td class="py-3 px-4 text-right font-mono font-semibold">$500,000.00</td>
+                    <td class="py-3 px-4 text-right text-xs font-bold text-luma-terracotta">17.99%</td>
+                  </tr>
+                  <tr class="hover:bg-luma-cream/60">
+                    <td class="py-3 px-4 font-bold text-luma-espresso">Maria Vanessa Resendiz Segura</td>
+                    <td class="py-3 px-4 text-xs text-luma-espressoLight">Numerario (Banco)</td>
+                    <td class="py-3 px-4 text-right font-mono font-semibold">$500,000.00</td>
+                    <td class="py-3 px-4 text-right text-xs font-bold text-luma-terracotta">17.99%</td>
+                  </tr>
+                  <tr class="hover:bg-luma-cream/60">
+                    <td class="py-3 px-4 font-semibold text-luma-espresso">Maquinaria</td>
+                    <td class="py-3 px-4 text-xs text-luma-espressoLight">Activo Fijo Industrial</td>
+                    <td class="py-3 px-4 text-right font-mono font-semibold">$400,000.00</td>
+                    <td class="py-3 px-4 text-right text-xs text-luma-espressoLight">14.39%</td>
+                  </tr>
+                  <tr class="hover:bg-luma-cream/60">
+                    <td class="py-3 px-4 font-semibold text-luma-espresso">Edificio</td>
+                    <td class="py-3 px-4 text-xs text-luma-espressoLight">Activo Fijo Inmueble</td>
+                    <td class="py-3 px-4 text-right font-mono font-semibold">$1,200,000.00</td>
+                    <td class="py-3 px-4 text-right text-xs text-luma-espressoLight">43.17%</td>
+                  </tr>
+                  <tr class="hover:bg-luma-cream/60">
+                    <td class="py-3 px-4 font-semibold text-luma-espresso">Equipo de Reparto</td>
+                    <td class="py-3 px-4 text-xs text-luma-espressoLight">Activo Fijo Logístico</td>
+                    <td class="py-3 px-4 text-right font-mono font-semibold">$180,000.00</td>
+                    <td class="py-3 px-4 text-right text-xs text-luma-espressoLight">6.47%</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="bg-luma-sand font-bold text-luma-espresso">
+                    <td class="py-3.5 px-4" colspan="2">TOTAL CAPITAL SOCIAL EXHIBIDO</td>
+                    <td class="py-3.5 px-4 text-right font-mono text-base text-luma-terracotta">$2,780,000.00</td>
+                    <td class="py-3.5 px-4 text-right text-xs">100.00%</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Consejo de Administración y Poderes (Transitorios Segundo a Cuarto) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm">
+              <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Transitorio Segundo</span>
+              <h4 class="font-serif text-xl font-bold text-luma-espresso mt-1 mb-3">Consejo de Administración</h4>
+              <div class="space-y-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-luma-cream border border-luma-gold/40 flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-luma-terracotta">Presidente</span>
+                  <span class="font-bold text-luma-espresso">Maria Vanessa Resendiz Segura</span>
+                </div>
+                <div class="p-3 rounded-xl bg-luma-cream border border-luma-gold/40 flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-luma-terracotta">Secretario</span>
+                  <span class="font-bold text-luma-espresso">Renata Vera Carbajal</span>
+                </div>
+                <div class="p-3 rounded-xl bg-luma-cream border border-luma-gold/40 flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-luma-terracotta">Comisario (Trans. 4°)</span>
+                  <span class="font-bold text-luma-espresso">Maria Vanessa Resendiz Segura</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-luma-cream rounded-3xl p-6 border border-luma-gold/40 space-y-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Transitorios Tercero y Cuarto · Poderes</span>
+              <div class="text-xs space-y-2.5 text-luma-espressoLight">
+                <p class="p-3 rounded-xl bg-white border border-luma-sandDark">
+                  <strong class="text-luma-espresso block">Renata Vera Carbajal (RFC: VECR070326SAT)</strong>
+                  Poder General con todas las facultades del Art. 13° de los estatutos (salvo limitación en fracciones III y IV).
+                </p>
+                <p class="p-3 rounded-xl bg-white border border-luma-sandDark">
+                  <strong class="text-luma-espresso block">Maria Vanessa Resendiz Segura (RFC: ROSM060621SAT)</strong>
+                  Poder General para Pleitos y Cobranzas en términos de la Fracción I del Art. 13° de los estatutos.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 4: PRODUCTO, MAQUINARIA Y MATERIAS PRIMAS
+         ===================================================================== -->
+    <section id="slide-3" class="slide-section">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Sección 04 · Ingeniería de Producto & Abastecimiento</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-luma-espresso mt-1">Producto, Maquinaria y Materias Primas</h2>
+      </div>
+
+      <!-- Banner Producto Estrella + Calculadora Interactiva de Insumos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <div class="lg:col-span-7 bg-gradient-to-r from-luma-espresso to-[#4E352B] text-luma-cream rounded-3xl p-6 sm:p-8 shadow-md flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-luma-terracotta text-white text-xs font-bold uppercase tracking-wider mb-3">
+              Especificación Técnica del Producto
+            </span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-luma-gold">Termo Térmico LUMA · 750 ml</h3>
+            <p class="text-sm sm:text-base text-luma-cream/90 mt-2 leading-relaxed">
+              Termo de <strong>750 ml</strong>, fabricado en <strong>acero inoxidable 304</strong> de grado alimenticio, tecnología de <strong>doble pared al vacío</strong> y tapa ergonómica con <strong>sistema de doble consumo</strong> (popote interno + boquilla directa), recubrimiento en pintura electrostática de alta resistencia.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/15 text-xs">
+            <div class="bg-white/10 rounded-xl p-3">
+              <span class="text-luma-gold block">Capacidad</span>
+              <strong class="text-sm">750 ml</strong>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <span class="text-luma-gold block">Material Cuerpo</span>
+              <strong class="text-sm">Acero Inox. 304</strong>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <span class="text-luma-gold block">Costo MPD Unit.</span>
+              <strong class="text-sm">$39.63 MXN</strong>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <span class="text-luma-gold block">Costo Mes (Ref.)</span>
+              <strong class="text-sm">$1,188.90 MXN</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculadora Interactiva de Requerimiento de Materiales -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-luma-gold/50 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-luma-terracotta"><i class="fa-solid fa-calculator mr-1"></i> Simulador de Producción</span>
+              <span id="calcUnitsBadge" class="px-3 py-1 rounded-full bg-luma-espresso text-luma-cream font-bold text-xs">1,000 termos</span>
+            </div>
+            <h4 class="font-serif font-bold text-lg text-luma-espresso">Calculadora de Materia Prima</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Ajusta el lote de termos para calcular requerimientos exactos:</p>
+
+            <div class="mt-4">
+              <input id="loteSlider" type="range" min="1" max="3000" step="1" value="1000" oninput="updateMaterialCalc(this.value)" class="w-full accent-luma-terracotta cursor-pointer" />
+              <div class="flex justify-between text-[11px] font-semibold text-luma-espressoLight mt-1">
+                <button onclick="setSliderVal(1)" class="hover:text-luma-terracotta cursor-pointer">1 pza</button>
+                <button onclick="setSliderVal(1000)" class="hover:text-luma-terracotta cursor-pointer">1,000 pzas</button>
+                <button onclick="setSliderVal(1500)" class="hover:text-luma-terracotta cursor-pointer">1,500 (Lote)</button>
+                <button onclick="setSliderVal(3000)" class="hover:text-luma-terracotta cursor-pointer">3,000 (Mes)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 bg-luma-cream rounded-2xl p-4 border border-luma-sandDark grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <span class="text-luma-espressoLight block">Acero Inox. 304:</span>
+              <strong id="calcSteel" class="text-luma-espresso">440.00 kg (8 láminas)</strong>
+            </div>
+            <div>
+              <span class="text-luma-espressoLight block">Tapas PP Virgen:</span>
+              <strong id="calcCaps" class="text-luma-espresso">1,000 pzas</strong>
+            </div>
+            <div>
+              <span class="text-luma-espressoLight block">Popotes PP Alim.:</span>
+              <strong id="calcStraws" class="text-luma-espresso">1,000 pzas</strong>
+            </div>
+            <div>
+              <span class="text-luma-espressoLight block">Pintura Electrostática:</span>
+              <strong id="calcPaint" class="text-luma-espresso">12.00 kg</strong>
+            </div>
+            <div class="col-span-2 pt-2 border-t border-luma-sandDark flex justify-between items-center">
+              <span class="font-bold text-luma-espresso">Costo Estimado MPD Lote:</span>
+              <span id="calcCostTotal" class="font-mono font-extrabold text-sm text-luma-terracotta">$39,630.00 MXN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tablas de Materia Prima Directa e Indirecta -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <!-- Materia Prima Directa -->
+        <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm">
+          <h3 class="font-serif text-xl font-bold text-luma-espresso mb-1">Materia Prima Directa (MPD)</h3>
+          <p class="text-xs text-luma-espressoLight mb-4">Área física y cuenta contable de control para recibir, inspeccionar, resguardar y surtir las órdenes de producción.</p>
+          <div class="overflow-x-auto rounded-2xl border border-luma-sandDark">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-luma-espresso text-luma-cream text-xs uppercase">
+                  <th class="py-3 px-3.5">Materia Prima</th>
+                  <th class="py-3 px-3.5">Uso</th>
+                  <th class="py-3 px-3.5">Cant. (1 termo)</th>
+                  <th class="py-3 px-3.5">Cant. (1,000)</th>
+                  <th class="py-3 px-3.5 text-right">Unidad Compra y Costo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-luma-sand">
+                <tr class="hover:bg-luma-cream/60">
+                  <td class="py-3 px-3.5 font-bold text-luma-espresso">Acero inoxidable 304</td>
+                  <td class="py-3 px-3.5 text-luma-espressoLight">Cuerpo interior y exterior</td>
+                  <td class="py-3 px-3.5 font-mono">0.44 kg</td>
+                  <td class="py-3 px-3.5 font-mono">8 láminas</td>
+                  <td class="py-3 px-3.5 text-right font-semibold">Lámina 1kg · $95.00</td>
+                </tr>
+                <tr class="hover:bg-luma-cream/60">
+                  <td class="py-3 px-3.5 font-bold text-luma-espresso">Polipropileno virgen (PP)</td>
+                  <td class="py-3 px-3.5 text-luma-espressoLight">Tapa y mecanismo</td>
+                  <td class="py-3 px-3.5 font-mono">1 pza</td>
+                  <td class="py-3 px-3.5 font-mono">1,000 pzas</td>
+                  <td class="py-3 px-3.5 text-right font-semibold">1 pza · $20.00</td>
+                </tr>
+                <tr class="hover:bg-luma-cream/60">
+                  <td class="py-3 px-3.5 font-bold text-luma-espresso">Polipropileno grado alimenticio (PP)</td>
+                  <td class="py-3 px-3.5 text-luma-espressoLight">Popote</td>
+                  <td class="py-3 px-3.5 font-mono">1 pza</td>
+                  <td class="py-3 px-3.5 font-mono">1,000 pzas</td>
+                  <td class="py-3 px-3.5 text-right font-semibold">1 pza · $15.00</td>
+                </tr>
+                <tr class="hover:bg-luma-cream/60">
+                  <td class="py-3 px-3.5 font-bold text-luma-espresso">Pintura electrostática</td>
+                  <td class="py-3 px-3.5 text-luma-espressoLight">Recubrimiento exterior</td>
+                  <td class="py-3 px-3.5 font-mono">0.012 kg</td>
+                  <td class="py-3 px-3.5 font-mono">12 kg</td>
+                  <td class="py-3 px-3.5 text-right font-semibold">kg · $160.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Materia Prima Indirecta -->
+        <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-luma-espresso mb-1">Materia Prima Indirecta (MPI)</h3>
+            <p class="text-xs text-luma-espressoLight mb-4">Kit de empaque individual (caja de cartón, bolsa protectora y etiqueta de producto), prorrateados en Cargos Indirectos:</p>
+            <div class="overflow-x-auto rounded-2xl border border-luma-sandDark">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-luma-terracotta text-white uppercase">
+                    <th class="py-2.5 px-3">Insumo MPI</th>
+                    <th class="py-2.5 px-3">1 pza / 1,000</th>
+                    <th class="py-2.5 px-3 text-right">Precio Unit.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-luma-sand">
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-luma-espresso">Caja Individual</td>
+                    <td class="py-3 px-3 font-mono">1 pza / 1,000 pzas</td>
+                    <td class="py-3 px-3 text-right font-bold">$10.00</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 font-bold text-luma-espresso">Bolsa Protectora</td>
+                    <td class="py-3 px-3 font-mono">1 pza / 1,000 pzas</td>
+                    <td class="py-3 px-3 text-right font-bold">$5.00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-4 p-4 rounded-2xl bg-luma-cream border border-luma-gold/40 text-xs space-y-1.5">
+            <strong class="text-luma-espresso block"><i class="fa-solid fa-warehouse text-luma-terracotta mr-1"></i> Gestión de Almacenes LUMA:</strong>
+            <p class="text-luma-espressoLight">• <strong>Almacenamiento MP:</strong> Estibas protegidas para láminas inox., contenedores cerrados para PP, área seca/ventilada para pintura y estantes para empaques con tarjetas de almacén.</p>
+            <p class="text-luma-espressoLight">• <strong>Entrega y Producción en Proceso:</strong> Surtido mediante formato de entrega y acumulación de MP, MO y Cargos Indirectos.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maquinaria Industrial ($400,000) y Proveedores Oficiales -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-luma-espresso">Maquinaria y Equipo Industrial</h3>
+              <p class="text-xs text-luma-espressoLight">Activos fijos de planta productiva</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-xl bg-luma-espresso text-luma-gold font-mono font-bold text-sm">
+              Total: $400,000.00 MXN
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-luma-cream border border-luma-sandDark">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <span class="text-xs font-bold text-luma-espresso">1. Cizalla hidráulica</span>
+                <span class="font-mono text-xs font-bold text-luma-terracotta">$65,000.00</span>
+              </div>
+              <p class="text-[11px] text-luma-espressoLight">Corta las láminas de acero inoxidable en las dimensiones necesarias para el cuerpo del termo.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-luma-cream border border-luma-sandDark">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <span class="text-xs font-bold text-luma-espresso">2. Prensa hidráulica 50 ton</span>
+                <span class="font-mono text-xs font-bold text-luma-terracotta">$33,344.00</span>
+              </div>
+              <p class="text-[11px] text-luma-espressoLight">Moldea y da forma al acero inoxidable, formando las piezas componentes del termo.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-luma-cream border border-luma-sandDark">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <span class="text-xs font-bold text-luma-espresso">3. Soldadora TIG</span>
+                <span class="font-mono text-xs font-bold text-luma-terracotta">$11,020.00</span>
+              </div>
+              <p class="text-[11px] text-luma-espressoLight">Une las piezas de acero inoxidable mediante soldadura creando uniones resistentes y precisas.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-luma-sand/70 border border-luma-gold">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <span class="text-xs font-bold text-luma-espresso">4. Equipo vacío y sellado</span>
+                <span class="font-mono text-xs font-bold text-luma-terracotta">$205,801.06</span>
+              </div>
+              <p class="text-[11px] text-luma-espressoLight">Extrae el aire entre las paredes del termo y lo sella para conservar la temperatura por más tiempo.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-luma-cream border border-luma-sandDark">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <span class="text-xs font-bold text-luma-espresso">5. Pulidora industrial</span>
+                <span class="font-mono text-xs font-bold text-luma-terracotta">$16,396.60</span>
+              </div>
+              <p class="text-[11px] text-luma-espressoLight">Alisa y mejora la superficie del termo, proporcionando un acabado uniforme y estético.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-luma-cream border border-luma-sandDark">
+              <div class="flex justify-between items-start gap-2 mb-1">
+                <span class="text-xs font-bold text-luma-espresso">6. Máquina empacadora</span>
+                <span class="font-mono text-xs font-bold text-luma-terracotta">$68,438.34</span>
+              </div>
+              <p class="text-[11px] text-luma-espressoLight">Envuelve y protege los termos terminados, preparándolos para almacenamiento y distribución.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proveedores Oficiales -->
+        <div class="lg:col-span-4 bg-luma-espresso text-luma-cream rounded-3xl p-6 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-widest text-luma-gold">Cadena de Suministro</span>
+          <h3 class="font-serif text-xl font-bold mt-1 mb-4">Proveedores Oficiales</h3>
+          <ul class="space-y-2.5 text-xs">
+            <li class="p-3 rounded-xl bg-white/10 flex items-start gap-2.5">
+              <i class="fa-solid fa-industry text-luma-gold mt-0.5"></i>
+              <div>
+                <strong class="block text-white">Acero y Cilindros del Bajío, S.A. de C.V.</strong>
+                <span class="text-luma-sand/80">Láminas de acero inoxidable 304 (RFC: ACB240101XXX)</span>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-white/10 flex items-start gap-2.5">
+              <i class="fa-solid fa-flask text-luma-gold mt-0.5"></i>
+              <div>
+                <strong class="block text-white">Polímeros y Tapas Térmicas de Querétaro, S.A. de C.V.</strong>
+                <span class="text-luma-sand/80">Tapas y mecanismos PP virgen (RFC: PTT240215XX0)</span>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-white/10 flex items-start gap-2.5">
+              <i class="fa-solid fa-box-open text-luma-gold mt-0.5"></i>
+              <div>
+                <strong class="block text-white">Empaques Industriales del Centro, S.A. de C.V.</strong>
+                <span class="text-luma-sand/80">Popotes grado alimenticio PP (RFC: EIC24042098O)</span>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-white/10 flex items-start gap-2.5">
+              <i class="fa-solid fa-spray-can-sparkles text-luma-gold mt-0.5"></i>
+              <div>
+                <strong class="block text-white">Prisa Pinturas S.A. de S.V.</strong>
+                <span class="text-luma-sand/80">Pintura electrostática (RFC: DRI240101P16)</span>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-white/10 flex items-start gap-2.5">
+              <i class="fa-solid fa-boxes-packing text-luma-gold mt-0.5"></i>
+              <div>
+                <strong class="block text-white">ECOBASA – Empaques y Corrugados del Bajío, S.A. de C.V.</strong>
+                <span class="text-luma-sand/80">Cajas individuales y bolsas protectoras (RFC: EEC240101P16)</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 5: PROCESO PRODUCTIVO Y FLUJO OPERATIVO
+         ===================================================================== -->
+    <section id="slide-4" class="slide-section">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Sección 05 · Manufactura & Control de Calidad</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-luma-espresso mt-1">Proceso Productivo y Flujo Operativo</h2>
+      </div>
+
+      <!-- Diagrama de Flujo Operativo Interactivo -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-luma-espresso">Diagrama de Flujo Operativo LUMA</h3>
+            <p class="text-xs sm:text-sm text-luma-espressoLight">Haz clic en cada fase del flujo para inspeccionar responsables y puntos de control de calidad</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-luma-sand text-luma-espresso text-xs font-bold">4 Macro-Fases · 2 Puntos de Decisión</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Fase 1 -->
+          <div class="rounded-2xl bg-luma-cream border border-luma-gold/50 p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-luma-espresso text-luma-cream text-[10px] font-bold uppercase tracking-wider mb-2">
+                1. Recepción y Almacén MP
+              </span>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark font-semibold text-luma-espresso text-center">
+                  <i class="fa-solid fa-play text-luma-terracotta mr-1"></i> INICIO: Inspección llegada MP
+                </div>
+                <div class="text-center text-luma-goldDark"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark text-center">
+                  <strong class="block text-luma-espresso">Revisión Factura y Orden de Compra</strong>
+                  <span class="text-[11px] text-luma-espressoLight">Encargado de Operación / Almacenista</span>
+                </div>
+                <div class="text-center text-luma-goldDark"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="p-3 rounded-xl bg-luma-gold/30 border-2 border-luma-goldDark text-center">
+                  <strong class="block text-luma-espresso"><i class="fa-solid fa-diamond text-luma-terracotta mr-1"></i> ¿Material en buen estado?</strong>
+                  <div class="mt-2 grid grid-cols-2 gap-1.5 text-[11px]">
+                    <span class="p-1.5 rounded bg-red-100 text-red-900 font-semibold">NO: Devolver al proveedor</span>
+                    <span class="p-1.5 rounded bg-emerald-100 text-emerald-900 font-semibold">SÍ: Almacén MP (Montacarguista)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fase 2 -->
+          <div class="rounded-2xl bg-luma-cream border border-luma-gold/50 p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-luma-terracotta text-white text-[10px] font-bold uppercase tracking-wider mb-2">
+                2. Abasto y Producción
+              </span>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark text-center">
+                  <strong class="block text-luma-espresso">Orden de Materia Prima</strong>
+                  <span class="text-[11px] text-luma-espressoLight">Montacarguista y Encargado de Operación / Almacén (Surtido a planta)</span>
+                </div>
+                <div class="text-center text-luma-goldDark"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark text-center">
+                  <strong class="block text-luma-espresso">Ensamble Mecánico</strong>
+                  <span class="text-[11px] text-luma-espressoLight">Operador de Ensamble Mecánico</span>
+                </div>
+                <div class="text-center text-luma-goldDark"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark text-center">
+                  <strong class="block text-luma-espresso">Pruebas y Sellados</strong>
+                  <span class="text-[11px] text-luma-espressoLight">Operador de Pruebas y Sellados (Hermeticidad y vacío)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fase 3 -->
+          <div class="rounded-2xl bg-luma-cream border border-luma-gold/50 p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-luma-goldDark text-white text-[10px] font-bold uppercase tracking-wider mb-2">
+                3. Calidad, Empaque y Reparto
+              </span>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-luma-gold/30 border-2 border-luma-goldDark text-center">
+                  <strong class="block text-luma-espresso"><i class="fa-solid fa-diamond text-luma-terracotta mr-1"></i> ¿Cumple con todo lo necesario?</strong>
+                  <div class="mt-2 space-y-1.5 text-[11px]">
+                    <div class="p-1.5 rounded bg-amber-100 text-amber-950 font-semibold">
+                      NO: Reproceso (Pruebas y Sellados / Ensamble Mecánico)
+                    </div>
+                    <div class="p-1.5 rounded bg-emerald-100 text-emerald-900 font-semibold">
+                      SÍ: Continúa a Acabado y Empaque
+                    </div>
+                  </div>
+                </div>
+                <div class="text-center text-luma-goldDark"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark text-center">
+                  <strong class="block text-luma-espresso">Acabado y Empaque</strong>
+                  <span class="text-[11px] text-luma-espressoLight">Operador Acabado y Empaque (Etiquetado, bolsa y caja individual)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fase 4 -->
+          <div class="rounded-2xl bg-luma-cream border border-luma-gold/50 p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-800 text-white text-[10px] font-bold uppercase tracking-wider mb-2">
+                4. Producto Terminado
+              </span>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark text-center">
+                  <strong class="block text-luma-espresso">Orden de salida a Artículos Terminados (3,000 pzas)</strong>
+                  <span class="text-[11px] text-luma-espressoLight">Control de producto terminado</span>
+                </div>
+                <div class="text-center text-luma-goldDark"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="p-3 rounded-xl bg-white border border-luma-sandDark text-center">
+                  <strong class="block text-luma-espresso">Comercialización y Entrega en Ruta</strong>
+                  <span class="text-[11px] text-luma-espressoLight">Vendedor / Repartidor</span>
+                </div>
+                <div class="text-center text-luma-goldDark"><i class="fa-solid fa-arrow-down"></i></div>
+                <div class="p-3 rounded-xl bg-luma-espresso text-luma-cream font-bold text-center">
+                  <i class="fa-solid fa-flag-checkered text-luma-gold mr-1"></i> FIN DEL CICLO OPERATIVO
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Las 9 Etapas Detalladas del Proceso de Producción (Selector Interactivo) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm">
+        <h3 class="font-serif text-2xl font-bold text-luma-espresso mb-1">Las 9 Etapas del Proceso de Producción</h3>
+        <p class="text-xs sm:text-sm text-luma-espressoLight mb-5">Secuencia técnica de transformación desde la recepción del acero 304 hasta el almacén de artículos terminados:</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-luma-espresso text-luma-gold font-bold text-xs mb-2">1</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Recepción de materia prima</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se reciben el acero inoxidable 304, polipropileno virgen para tapa y mecanismo, polipropileno grado alimenticio para popote, pintura electrostática, sellos, etiquetas y cajas.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-luma-espresso text-luma-gold font-bold text-xs mb-2">2</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Preparación de materiales</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se seleccionan y organizan los insumos necesarios para cada lote de producción conforme a las órdenes semanales.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-luma-espresso text-luma-gold font-bold text-xs mb-2">3</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Corte y conformado de acero</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se miden y cortan las láminas de acero inoxidable 304 con cizalla y prensa hidráulica para formar los cilindros del cuerpo interior y exterior.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-luma-terracotta text-white font-bold text-xs mb-2">4</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Sellado al vacío</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se unen ambas paredes de acero mediante soldadura TIG y se genera el aislamiento térmico de doble pared al vacío.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-luma-terracotta text-white font-bold text-xs mb-2">5</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Recubrimiento exterior</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se aplica la pintura electrostática sobre el cuerpo del termo y se cura térmicamente para fijar el acabado mate.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-luma-terracotta text-white font-bold text-xs mb-2">6</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Ensamblado</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se integran el popote de polipropileno grado alimenticio, el sello de silicón y la tapa con mecanismo de doble consumo al cuerpo del termo.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-800 text-white font-bold text-xs mb-2">7</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Inspección</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se verifica que los termos sean herméticos, no presenten fugas y cumplan con las características de calidad establecidas.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-800 text-white font-bold text-xs mb-2">8</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Etiquetado y empaque</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Se coloca la etiqueta de producto y se introduce cada termo en su bolsa protectora y caja individual mediante la máquina empacadora.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-luma-cream/80 border border-luma-sandDark hover:border-luma-terracotta transition">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-800 text-white font-bold text-xs mb-2">9</span>
+            <h4 class="font-bold text-luma-espresso text-sm">Almacén de artículos terminados</h4>
+            <p class="text-xs text-luma-espressoLight mt-1">Los termos terminados (3,000 unidades mensuales) se registran en Kardex y quedan listos para su venta y distribución.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 6: CAPITAL HUMANO, ORGANIGRAMA Y NÓMINAS
+         ===================================================================== -->
+    <section id="slide-5" class="slide-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Sección 06 · Estructura Organizacional & Nómina</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-luma-espresso mt-1">Capital Humano, Organigrama y Nóminas</h2>
+        </div>
+        <div class="px-4 py-2 rounded-2xl bg-luma-espresso text-luma-cream text-xs flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-bolt text-luma-gold"></i>
+          <span>Gastos Administrativos · Energía Eléctrica: <strong class="text-luma-gold font-mono">$24,000.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Organigrama Jerárquico Interactivo -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm mb-6">
+        <h3 class="font-serif text-2xl font-bold text-luma-espresso mb-1">Organigrama de Puestos y Funciones</h3>
+        <p class="text-xs sm:text-sm text-luma-espressoLight mb-6">Estructura operativa para la fabricación y entrega de termos en LUMA, S.A. de C.V.</p>
+
+        <div class="flex flex-col items-center space-y-4">
+          <!-- Nivel 1: Dirección General -->
+          <div class="w-full max-w-md rounded-2xl bg-luma-espresso text-luma-cream p-5 shadow-md border-t-4 border-luma-gold">
+            <h4 class="font-serif font-bold text-lg text-luma-gold text-center">Dirección General</h4>
+            <p class="text-[10px] uppercase tracking-widest text-center text-luma-sand/70 mb-2">Funciones Directivas</p>
+            <ul class="text-xs space-y-1 text-luma-cream/95 list-disc pl-5">
+              <li>Coordina el abastecimiento de materia prima</li>
+              <li>Define el ritmo de fabricación de termos</li>
+              <li>Supervisa las pruebas de calidad</li>
+              <li>Supervisa la colocación del producto en ruta</li>
+            </ul>
+          </div>
+
+          <div class="h-6 w-0.5 bg-luma-goldDark"></div>
+
+          <!-- Nivel 2: Encargado de Operación / Almacén -->
+          <div class="w-full max-w-md rounded-2xl bg-luma-cream p-5 shadow-sm border-t-4 border-luma-terracotta border-x border-b border-luma-sandDark">
+            <h4 class="font-serif font-bold text-lg text-luma-espresso text-center">Encargado de Operación / Almacén*</h4>
+            <p class="text-[10px] uppercase tracking-widest text-center text-luma-terracotta font-bold mb-2">Funciones Operativas</p>
+            <ul class="text-xs space-y-1 text-luma-espressoLight list-disc pl-5">
+              <li>Supervisa el flujo operativo</li>
+              <li>Controla insumos y almacén</li>
+              <li>Coordina abasto, planta y salida</li>
+            </ul>
+          </div>
+
+          <div class="h-6 w-0.5 bg-luma-goldDark"></div>
+
+          <!-- Nivel 3: 5 Áreas Operativas y Comerciales -->
+          <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 pt-2 border-t-2 border-luma-gold/50">
+            <div class="rounded-2xl bg-luma-cream/70 p-4 border-t-4 border-luma-goldDark border-x border-b border-luma-sandDark">
+              <h5 class="font-bold text-sm text-luma-espresso mb-1.5">Montacarguista</h5>
+              <ul class="text-[11px] text-luma-espressoLight space-y-1 list-disc pl-4">
+                <li>Recepción y acomodo de tarimas</li>
+                <li>Carga y descarga</li>
+                <li>Surtido de materia prima e insumos a la operación</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl bg-luma-cream/70 p-4 border-t-4 border-luma-goldDark border-x border-b border-luma-sandDark">
+              <h5 class="font-bold text-sm text-luma-espresso mb-1.5">Ensamble Mecánico</h5>
+              <ul class="text-[11px] text-luma-espressoLight space-y-1 list-disc pl-4">
+                <li>Armado de componentes mecánicos</li>
+                <li>Unión de piezas estructurales del termo</li>
+                <li>Trabajo con precisión y continuidad</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl bg-luma-cream/70 p-4 border-t-4 border-luma-goldDark border-x border-b border-luma-sandDark">
+              <h5 class="font-bold text-sm text-luma-espresso mb-1.5">Pruebas y Sellados</h5>
+              <ul class="text-[11px] text-luma-espressoLight space-y-1 list-disc pl-4">
+                <li>Sellado del termo</li>
+                <li>Pruebas de hermeticidad</li>
+                <li>Verificación funcional sin fugas</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl bg-luma-cream/70 p-4 border-t-4 border-luma-goldDark border-x border-b border-luma-sandDark">
+              <h5 class="font-bold text-sm text-luma-espresso mb-1.5">Acabado y Empaque</h5>
+              <ul class="text-[11px] text-luma-espressoLight space-y-1 list-disc pl-4">
+                <li>Acabado final estético</li>
+                <li>Empaque del termo</li>
+                <li>Prepara el producto terminado para distribución</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl bg-luma-cream/70 p-4 border-t-4 border-luma-goldDark border-x border-b border-luma-sandDark">
+              <h5 class="font-bold text-sm text-luma-espresso mb-1.5">Repartidor Vendedor</h5>
+              <ul class="text-[11px] text-luma-espressoLight space-y-1 list-disc pl-4">
+                <li>Venta en ruta</li>
+                <li>Entrega directa a clientes y puntos de venta</li>
+                <li>Reporta pedidos y cobros a Dirección</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plantilla y Nómina Detallada con Filtro -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-luma-sandDark shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-luma-espresso">Nómina Quincenal Detallada (15-Nov-2026)</h3>
+            <p class="text-xs sm:text-sm text-luma-espressoLight">Desglose de Mano de Obra Directa (MOD) y Mano de Obra Indirecta (MOI), cálculo de ISR y funciones por puesto</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="filterNomina('all', this)" class="nomina-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-espresso text-luma-cream cursor-pointer">Todos (7)</button>
+            <button onclick="filterNomina('MOD', this)" class="nomina-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-sand text-luma-espresso hover:bg-luma-gold/40 cursor-pointer">MOD (3)</button>
+            <button onclick="filterNomina('MOI', this)" class="nomina-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-sand text-luma-espresso hover:bg-luma-gold/40 cursor-pointer">MOI (4)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-luma-sandDark mb-6">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-luma-espresso text-luma-cream text-xs uppercase">
+                <th class="py-3 px-3.5">Tipo</th>
+                <th class="py-3 px-3.5">Empleado</th>
+                <th class="py-3 px-3.5">Puesto</th>
+                <th class="py-3 px-3.5">RFC</th>
+                <th class="py-3 px-3.5 text-right">Diario</th>
+                <th class="py-3 px-3.5 text-right">Semanal</th>
+                <th class="py-3 px-3.5 text-right">Sueldo Base</th>
+                <th class="py-3 px-3.5 text-right">Ret. ISR</th>
+                <th class="py-3 px-3.5 text-right">Neto a Pagar</th>
+              </tr>
+            </thead>
+            <tbody id="nominaTableBody" class="divide-y divide-luma-sand">
+              <!-- MOD 1 -->
+              <tr data-tipo="MOD" class="hover:bg-luma-cream/70">
+                <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-luma-terracotta/15 text-luma-terracotta font-bold text-[11px]">MOD</span></td>
+                <td class="py-3 px-3.5 font-bold text-luma-espresso">Luis Juárez López</td>
+                <td class="py-3 px-3.5 text-luma-espressoLight">Operario de Ensamble Mecánico</td>
+                <td class="py-3 px-3.5 font-mono text-xs">JULJ900615SAD</td>
+                <td class="py-3 px-3.5 text-right font-mono">$380.00</td>
+                <td class="py-3 px-3.5 text-right font-mono">$2,660.00</td>
+                <td class="py-3 px-3.5 text-right font-mono font-semibold">$5,700.00</td>
+                <td class="py-3 px-3.5 text-right font-mono text-red-700">$443.06</td>
+                <td class="py-3 px-3.5 text-right font-mono font-bold text-luma-espresso">$5,256.94</td>
+              </tr>
+              <!-- MOD 2 -->
+              <tr data-tipo="MOD" class="hover:bg-luma-cream/70">
+                <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-luma-terracotta/15 text-luma-terracotta font-bold text-[11px]">MOD</span></td>
+                <td class="py-3 px-3.5 font-bold text-luma-espresso">Ximena Ruiz Aldama</td>
+                <td class="py-3 px-3.5 text-luma-espressoLight">Operaria de Pruebas y Sellado</td>
+                <td class="py-3 px-3.5 font-mono text-xs">RUAX880410SAD</td>
+                <td class="py-3 px-3.5 text-right font-mono">$380.00</td>
+                <td class="py-3 px-3.5 text-right font-mono">$2,660.00</td>
+                <td class="py-3 px-3.5 text-right font-mono font-semibold">$5,700.00</td>
+                <td class="py-3 px-3.5 text-right font-mono text-red-700">$443.06</td>
+                <td class="py-3 px-3.5 text-right font-mono font-bold text-luma-espresso">$5,256.94</td>
+              </tr>
+              <!-- MOD 3 -->
+              <tr data-tipo="MOD" class="hover:bg-luma-cream/70">
+                <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-luma-terracotta/15 text-luma-terracotta font-bold text-[11px]">MOD</span></td>
+                <td class="py-3 px-3.5 font-bold text-luma-espresso">Julio Vera Luna</td>
+                <td class="py-3 px-3.5 text-luma-espressoLight">Operario de Acabado y Empaque</td>
+                <td class="py-3 px-3.5 font-mono text-xs">VELJ84082SAD</td>
+                <td class="py-3 px-3.5 text-right font-mono">$320.00</td>
+                <td class="py-3 px-3.5 text-right font-mono">$2,240.00</td>
+                <td class="py-3 px-3.5 text-right font-mono font-semibold">$4,800.00</td>
+                <td class="py-3 px-3.5 text-right font-mono text-red-700">$345.14</td>
+                <td class="py-3 px-3.5 text-right font-mono font-bold text-luma-espresso">$4,454.86</td>
+              </tr>
+              <!-- MOI 1 -->
+              <tr data-tipo="MOI" class="hover:bg-luma-cream/70">
+                <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-luma-espresso/10 text-luma-espresso font-bold text-[11px]">MOI</span></td>
+                <td class="py-3 px-3.5 font-bold text-luma-espresso">Marco García Olvera</td>
+                <td class="py-3 px-3.5 text-luma-espressoLight">Operador de Montacargas</td>
+                <td class="py-3 px-3.5 font-mono text-xs">GAOM970515SAD</td>
+                <td class="py-3 px-3.5 text-right font-mono">$380.00</td>
+                <td class="py-3 px-3.5 text-right font-mono">$2,660.00</td>
+                <td class="py-3 px-3.5 text-right font-mono font-semibold">$5,700.00</td>
+                <td class="py-3 px-3.5 text-right font-mono text-red-700">$443.06</td>
+                <td class="py-3 px-3.5 text-right font-mono font-bold text-luma-espresso">$5,256.94</td>
+              </tr>
+              <!-- MOI 2 -->
+              <tr data-tipo="MOI" class="hover:bg-luma-cream/70">
+                <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-luma-espresso/10 text-luma-espresso font-bold text-[11px]">MOI</span></td>
+                <td class="py-3 px-3.5 font-bold text-luma-espresso">Juan Vera Gutiérrez</td>
+                <td class="py-3 px-3.5 text-luma-espressoLight">Encargado de Almacén</td>
+                <td class="py-3 px-3.5 font-mono text-xs">UVEGJ00918SAD</td>
+                <td class="py-3 px-3.5 text-right font-mono">$450.00</td>
+                <td class="py-3 px-3.5 text-right font-mono">$3,150.00</td>
+                <td class="py-3 px-3.5 text-right font-mono font-semibold">$6,750.00</td>
+                <td class="py-3 px-3.5 text-right font-mono text-red-700">$584.61</td>
+                <td class="py-3 px-3.5 text-right font-mono font-bold text-luma-espresso">$6,165.39</td>
+              </tr>
+              <!-- MOI 3 -->
+              <tr data-tipo="MOI" class="hover:bg-luma-cream/70">
+                <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-luma-espresso/10 text-luma-espresso font-bold text-[11px]">MOI</span></td>
+                <td class="py-3 px-3.5 font-bold text-luma-espresso">Víctor Rendón Manzano</td>
+                <td class="py-3 px-3.5 text-luma-espressoLight">Repartidor</td>
+                <td class="py-3 px-3.5 font-mono text-xs">MORE1C581SAD</td>
+                <td class="py-3 px-3.5 text-right font-mono">$400.00</td>
+                <td class="py-3 px-3.5 text-right font-mono">$2,800.00</td>
+                <td class="py-3 px-3.5 text-right font-mono font-semibold">$6,000.00</td>
+                <td class="py-3 px-3.5 text-right font-mono text-red-700">$475.70</td>
+                <td class="py-3 px-3.5 text-right font-mono font-bold text-luma-espresso">$5,524.30</td>
+              </tr>
+              <!-- MOI 4 -->
+              <tr data-tipo="MOI" class="hover:bg-luma-cream/70">
+                <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-luma-espresso/10 text-luma-espresso font-bold text-[11px]">MOI</span></td>
+                <td class="py-3 px-3.5 font-bold text-luma-espresso">Alejandra Ortiz Vera</td>
+                <td class="py-3 px-3.5 text-luma-espressoLight">Vendedora</td>
+                <td class="py-3 px-3.5 font-mono text-xs">VEO4921A13SAD</td>
+                <td class="py-3 px-3.5 text-right font-mono">$350.00</td>
+                <td class="py-3 px-3.5 text-right font-mono">$2,450.00</td>
+                <td class="py-3 px-3.5 text-right font-mono font-semibold">$5,250.00</td>
+                <td class="py-3 px-3.5 text-right font-mono text-red-700">$394.01</td>
+                <td class="py-3 px-3.5 text-right font-mono font-bold text-luma-espresso">$4,855.99</td>
+              </tr>
+            </tbody>
+            <tfoot class="bg-luma-sand/70 text-xs font-bold">
+              <tr>
+                <td colspan="6" class="py-2.5 px-3.5 text-luma-espresso">Total Mano de Obra Directa (MOD)</td>
+                <td class="py-2.5 px-3.5 text-right font-mono">$16,200.00</td>
+                <td class="py-2.5 px-3.5 text-right font-mono text-red-800">$1,231.26</td>
+                <td class="py-2.5 px-3.5 text-right font-mono text-luma-terracotta">$14,968.74</td>
+              </tr>
+              <tr class="border-t border-luma-sandDark">
+                <td colspan="6" class="py-2.5 px-3.5 text-luma-espresso">Total Mano de Obra Indirecta (MOI - Cédulas Individuales / Registro Libro Diario)</td>
+                <td class="py-2.5 px-3.5 text-right font-mono">$23,700.00</td>
+                <td class="py-2.5 px-3.5 text-right font-mono text-red-800">$1,897.38</td>
+                <td class="py-2.5 px-3.5 text-right font-mono text-luma-espresso">$21,802.62 <span class="text-[10px] font-normal text-luma-espressoLight">(Asiento 5: $16,545.68)</span></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Desglose de Funciones Detalladas por Puesto -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-luma-cream border border-luma-sandDark">
+            <strong class="text-luma-terracotta block mb-1">Operario de Ensamble Mecánico</strong>
+            <p class="text-luma-espressoLight">Ensamblar piezas y componentes, revisar correcto armado, operar maquinaria de ensamble y verificar ajuste sin defectos.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-luma-cream border border-luma-sandDark">
+            <strong class="text-luma-terracotta block mb-1">Operaria de Pruebas y Sellado</strong>
+            <p class="text-luma-espressoLight">Realizar pruebas de calidad al producto terminado, revisar ausencia de fugas, verificar sellado y separar piezas fuera de estándar.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-luma-cream border border-luma-sandDark">
+            <strong class="text-luma-terracotta block mb-1">Operario de Acabado y Empaque</strong>
+            <p class="text-luma-espressoLight">Limpiar y revisar detalles finales, colocar etiquetas y elementos de presentación, empacar en cajas y verificar empaques completos.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-luma-cream border border-luma-sandDark">
+            <strong class="text-luma-espresso block mb-1">Montacargas, Almacén, Reparto y Ventas</strong>
+            <p class="text-luma-espressoLight">Traslado interno (Montacargas), control de entradas/salidas (Almacén), entrega en rutas y revisión de pedidos (Repartidor), cotizaciones y atención (Vendedora).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 7: CONTABILIDAD, LIBRO DIARIO, FACTURAS Y TARJETAS DE ALMACÉN
+         ===================================================================== -->
+    <section id="slide-6" class="slide-section">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Sección 07 · Registro Contable & Control de Inventarios</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-luma-espresso mt-1">Contabilidad, Libro Diario, Kardex y Facturas</h2>
+      </div>
+
+      <!-- Pestañas de Contabilidad -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="switchContabTab('diario', this)" class="contab-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-luma-espresso text-luma-cream shadow-sm transition cursor-pointer">
+          1. Operaciones y Libro Diario (12 Asientos)
+        </button>
+        <button onclick="switchContabTab('kardex', this)" class="contab-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-luma-espresso border border-luma-sandDark hover:bg-luma-sand transition cursor-pointer">
+          2. Tarjetas de Almacén (Kardex)
+        </button>
+        <button onclick="switchContabTab('facturas', this)" class="contab-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-luma-espresso border border-luma-sandDark hover:bg-luma-sand transition cursor-pointer">
+          3. Facturas CFDI de Proveedores (9)
+        </button>
+      </div>
+
+      <!-- SUB-PESTAÑA 1: OPERACIONES DEL MES Y LIBRO DIARIO -->
+      <div id="contab-tab-diario" class="contab-tab-panel space-y-6">
+        <!-- Resumen Cronológico de las 12 Operaciones -->
+        <div class="bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm">
+          <h3 class="font-serif text-xl font-bold text-luma-espresso mb-3">Cronología de Operaciones del Ejercicio (Noviembre 2026)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>1.</strong> Compra de Materia Prima Directa para inventario inicial y tarjetas de almacén.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>2.</strong> Compra de Materia Prima Indirecta y registro en tarjetas de almacén.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>3.</strong> Segunda compra de Materia Prima para la producción de todo el mes.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>4.</strong> Pago de nóminas quincenales de Mano de Obra Directa e Indirecta.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>5.</strong> Producción solicita inventario a M.P. para lote 1 de 1,500 pzas.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>6.</strong> Compra adicional de cajas M.P.I. por 4,000 pzas a ECOBASA.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>7.</strong> Pasan 1,500 cajas de M.P. a Producción en Proceso (P.P.).</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>8.</strong> Entran a Almacén de Artículos Terminados (A.T.) primeras 1,500 pzas.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>9.</strong> Registro de entrada de lote terminado a Artículos Terminados.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>10.</strong> Pasa material de M.P. a P.P. para segundo lote de 1,500 pzas.</div>
+            <div class="p-2.5 rounded-xl bg-luma-cream border border-luma-sandDark"><strong>11.</strong> Pasa segundo lote terminado de 1,500 pzas de P.P. a A.T.</div>
+            <div class="p-2.5 rounded-xl bg-luma-terracotta/10 border border-luma-terracotta/30"><strong>12.</strong> Se realiza la venta total de 3,000 pzas ($187,521.73 c/IVA).</div>
+          </div>
+        </div>
+
+        <!-- Libro Diario Completo con Buscador / Filtro -->
+        <div class="bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-luma-espresso">Libro Diario General — LUMA, S.A. de C.V.</h3>
+              <p class="text-xs text-luma-espressoLight">Asientos contables del 01-Nov-26 al 30-Nov-26 · Sumas Iguales: <strong class="text-luma-terracotta font-mono">$3,725,472.00</strong></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-luma-espressoLight text-xs"></i>
+                <input id="diarioSearch" type="text" oninput="filterLibroDiario()" placeholder="Buscar cuenta o concepto..." class="pl-8 pr-3 py-2 rounded-xl bg-luma-cream border border-luma-sandDark text-xs focus:outline-none focus:border-luma-terracotta" />
+              </div>
+              <select id="diarioAsientoSelect" onchange="filterLibroDiario()" class="px-3 py-2 rounded-xl bg-luma-cream border border-luma-sandDark text-xs font-semibold text-luma-espresso focus:outline-none">
+                <option value="all">Todos los Asientos (1 - 12)</option>
+                <option value="1">Asiento #1 (01-Nov · Apertura)</option>
+                <option value="2">Asiento #2 (03-Nov · Compra MPD)</option>
+                <option value="3">Asiento #3 (05-Nov · Compra MPI)</option>
+                <option value="4">Asiento #4 (08-Nov · Compra MP Mes)</option>
+                <option value="5">Asiento #5 (15-Nov · Nóminas)</option>
+                <option value="6">Asiento #6 (20-Nov · Surtido PP 1)</option>
+                <option value="7">Asiento #7 (22-Nov · Compra Cajas)</option>
+                <option value="8">Asiento #8 (22-Nov · Surtido Cajas)</option>
+                <option value="9">Asiento #9 (23-Nov · Terminado Lote 1)</option>
+                <option value="10">Asiento #10 (27-Nov · Surtido PP 2)</option>
+                <option value="11">Asiento #11 (29-Nov · Terminado Lote 2)</option>
+                <option value="12">Asiento #12 (30-Nov · Venta 3,000 pzas)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[460px] rounded-2xl border border-luma-sandDark">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10 bg-luma-espresso text-luma-cream uppercase">
+                <tr>
+                  <th class="py-3 px-3 w-12 text-center">#</th>
+                  <th class="py-3 px-3 w-28">Fecha</th>
+                  <th class="py-3 px-3">Concepto / Subcuenta</th>
+                  <th class="py-3 px-3 text-right">Parcial</th>
+                  <th class="py-3 px-3 text-right">Debe</th>
+                  <th class="py-3 px-3 text-right">Haber</th>
+                </tr>
+              </thead>
+              <tbody id="libroDiarioBody" class="divide-y divide-luma-sand/70">
+                <!-- Renderizado por JS con los 12 asientos exactos -->
+              </tbody>
+              <tfoot class="sticky bottom-0 bg-luma-sand font-bold text-luma-espresso border-t-2 border-luma-espresso">
+                <tr>
+                  <td colspan="4" class="py-3 px-3 text-right uppercase tracking-wider">Sumas Iguales Libro Diario:</td>
+                  <td class="py-3 px-3 text-right font-mono text-sm text-luma-terracotta">$3,725,472.00</td>
+                  <td class="py-3 px-3 text-right font-mono text-sm text-luma-terracotta">$3,725,471.97</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 2: TARJETAS DE ALMACÉN (KARDEX) -->
+      <div id="contab-tab-kardex" class="contab-tab-panel hidden space-y-5">
+        <div class="bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-luma-espresso">Tarjetas de Almacén (Kardex por Almacén y Artículo)</h3>
+              <p class="text-xs text-luma-espressoLight">Selecciona la categoría de almacén para consultar entradas, salidas, existencias y saldos valorizados:</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="selectKardexGroup('mpd', this)" class="kardex-group-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-terracotta text-white cursor-pointer">
+                Almacén M.P. Directa (4)
+              </button>
+              <button onclick="selectKardexGroup('mpi', this)" class="kardex-group-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-sand text-luma-espresso hover:bg-luma-gold/40 cursor-pointer">
+                Almacén M.P. Indirecta (2)
+              </button>
+              <button onclick="selectKardexGroup('pp', this)" class="kardex-group-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-sand text-luma-espresso hover:bg-luma-gold/40 cursor-pointer">
+                Producción en Proceso (6)
+              </button>
+              <button onclick="selectKardexGroup('at', this)" class="kardex-group-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-sand text-luma-espresso hover:bg-luma-gold/40 cursor-pointer">
+                Artículos Terminados (1)
+              </button>
+            </div>
+          </div>
+
+          <div id="kardexContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA 3: FACTURAS CFDI -->
+      <div id="contab-tab-facturas" class="contab-tab-panel hidden">
+        <div class="bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-luma-espresso">Comprobantes Fiscales Digitales (CFDI) de Compras</h3>
+              <p class="text-xs text-luma-espressoLight">Receptor: <strong>LUMA S.A DE C.V</strong> (RFC: <span class="font-mono">LUM240315L06</span> · CP: 76140 · Uso CFDI: G03 · Pago en una sola exhibición)</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-luma-sand text-luma-espresso font-bold text-xs">9 Facturas Registradas · IVA 16%</span>
+          </div>
+
+          <div id="facturasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 8: ESTADOS FINANCIEROS Y ANÁLISIS DE COSTOS
+         ===================================================================== -->
+    <section id="slide-7" class="slide-section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Sección 08 · Resultados Económicos & Situación Patrimonial</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-luma-espresso mt-1">Estados Financieros y Análisis de Costos</h2>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-xl bg-luma-espresso text-luma-gold text-xs font-bold">
+          Cifras en Pesos Mexicanos (MXN)
+        </span>
+      </div>
+
+      <!-- KPIs Ejecutivos Superiores -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-luma-sandDark shadow-2xs">
+          <span class="text-xs text-luma-espressoLight block">Costo Producción Vendida</span>
+          <strong class="font-mono text-lg sm:text-2xl font-extrabold text-luma-espresso">$96,994.42</strong>
+          <span class="text-[11px] text-luma-terracotta font-semibold block mt-0.5">3,000 termos · $32.33/u</span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-luma-sandDark shadow-2xs">
+          <span class="text-xs text-luma-espressoLight block">Ventas Netas (Margen 40%)</span>
+          <strong class="font-mono text-lg sm:text-2xl font-extrabold text-luma-terracotta">$161,656.66</strong>
+          <span class="text-[11px] text-luma-espressoLight block mt-0.5">+ IVA $25,865.07 = $187,521.73</span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-luma-sandDark shadow-2xs">
+          <span class="text-xs text-luma-espressoLight block">Utilidad Neta del Ejercicio</span>
+          <strong class="font-mono text-lg sm:text-2xl font-extrabold text-emerald-800">$23,203.00</strong>
+          <span class="text-[11px] text-emerald-700 font-semibold block mt-0.5">Después de ISR ($9,944.35)</span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-luma-sandDark shadow-2xs">
+          <span class="text-xs text-luma-espressoLight block">Activo Total / Pasivo + Cap.</span>
+          <strong class="font-mono text-lg sm:text-2xl font-extrabold text-luma-espresso">$2,813,146</strong>
+          <span class="text-[11px] text-luma-goldDark font-semibold block mt-0.5">Balance General Cuadrado</span>
+        </div>
+      </div>
+
+      <!-- Los 3 Estados Financieros Formales -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <!-- 1. Estado de Costos de Producción y Ventas -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-luma-sandDark shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="border-b border-luma-sandDark pb-3 mb-3">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-luma-terracotta">Estado Financiero 01</span>
+              <h3 class="font-serif text-lg font-bold text-luma-espresso">Estado de Costos de Producción y Ventas</h3>
+              <p class="text-[11px] text-luma-espressoLight">EMPRESA "LUMA S.A. de C.V." · Al 1/Nov/26</p>
+            </div>
+
+            <table class="w-full text-xs">
+              <tbody class="divide-y divide-luma-sand/60">
+                <tr><td class="py-1.5 text-luma-espressoLight">Inventario Inicial de Materias Primas</td><td class="py-1.5 text-right font-mono">$0.00</td></tr>
+                <tr><td class="py-1.5 text-luma-espressoLight">(+) Costo de Materias Primas Recibidas</td><td class="py-1.5 text-right font-mono">$200,540.00</td></tr>
+                <tr class="font-semibold"><td class="py-1.5">(=) Materias Primas en Disponibilidad</td><td class="py-1.5 text-right font-mono">$200,540.00</td></tr>
+                <tr><td class="py-1.5 text-luma-espressoLight">(-) Inventario Final de Materias Primas</td><td class="py-1.5 text-right font-mono">$90,060.00</td></tr>
+                <tr class="bg-amber-100/70 font-bold"><td class="py-1.5 px-1.5">(=) Total de Materias Primas Utilizadas</td><td class="py-1.5 px-1.5 text-right font-mono">$110,480.00</td></tr>
+                <tr><td class="py-1.5 text-luma-espressoLight">(-) Costo de Materias Primas Indirectas Utilizadas</td><td class="py-1.5 text-right font-mono">$68,500.00</td></tr>
+                <tr class="font-bold text-luma-espresso"><td class="py-1.5">(=) Costo de Materias Primas Directas Utilizadas</td><td class="py-1.5 text-right font-mono">$41,980.00</td></tr>
+                <tr><td class="py-1.5 text-luma-espressoLight">(+) Mano de Obra Directa Utilizada <span class="block text-[10px]">(Total MO $31,514.42 - MOI $16,545.48)</span></td><td class="py-1.5 text-right font-mono">$14,968.94</td></tr>
+                <tr class="font-bold bg-luma-cream"><td class="py-1.5 px-1.5">(=) COSTO PRIMO</td><td class="py-1.5 px-1.5 text-right font-mono">$56,948.94</td></tr>
+                <tr><td class="py-1.5 text-luma-espressoLight">(+) Cargos Indirectos <span class="block text-[10px]">(*MPI $23,500 + *MOI $16,545.48)</span></td><td class="py-1.5 text-right font-mono">$40,045.48</td></tr>
+                <tr class="font-semibold"><td class="py-1.5">(=) Costo de Producción Procesada</td><td class="py-1.5 text-right font-mono">$96,994.42</td></tr>
+                <tr><td class="py-1.5 text-luma-espressoLight">(+/-) Inv. Inicial / Final Producción en Proceso</td><td class="py-1.5 text-right font-mono">$0.00</td></tr>
+                <tr class="font-bold"><td class="py-1.5">(=) Costo de la Producción Terminada</td><td class="py-1.5 text-right font-mono">$96,994.42</td></tr>
+                <tr><td class="py-1.5 text-luma-espressoLight">(+/-) Inv. Inicial / Final Artículos Terminados</td><td class="py-1.5 text-right font-mono">$0.00</td></tr>
+                <tr class="bg-luma-espresso text-luma-gold font-bold"><td class="py-2 px-2 rounded-l-lg">(=) COSTO DE LOS ARTÍCULOS VENDIDOS</td><td class="py-2 px-2 text-right font-mono rounded-r-lg">$96,994.42</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-3 p-3 rounded-xl bg-luma-cream border border-luma-gold/40 text-[11px]">
+            <strong class="text-luma-espresso block">Determinación Precio de Venta (Margen 40%):</strong>
+            <span class="text-luma-espressoLight">Costo $96,994.42 ÷ (1 - 0.40 = 0.60) = <strong class="text-luma-terracotta font-mono">$161,656.66</strong> (3,000 uds → $53.89/u sin IVA).</span>
+          </div>
+        </div>
+
+        <!-- 2. Estado de Resultados -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-luma-sandDark shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="border-b border-luma-sandDark pb-3 mb-3">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-luma-terracotta">Estado Financiero 02</span>
+              <h3 class="font-serif text-lg font-bold text-luma-espresso">Estado de Resultados Integral</h3>
+              <p class="text-[11px] text-luma-espressoLight">LUMA, S.A. de C.V. · Ejercicio Noviembre 2026</p>
+            </div>
+
+            <table class="w-full text-xs sm:text-sm">
+              <tbody class="divide-y divide-luma-sand/70">
+                <tr class="font-bold text-luma-espresso">
+                  <td class="py-2.5">VENTAS</td>
+                  <td class="py-2.5 text-right font-mono">$161,656.66</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 text-luma-espressoLight">(-) COSTO DE VENTAS</td>
+                  <td class="py-2.5 text-right font-mono text-red-800">$96,994.42</td>
+                </tr>
+                <tr class="bg-luma-cream font-bold text-luma-espresso">
+                  <td class="py-2.5 px-2">(=) UTILIDAD BRUTA</td>
+                  <td class="py-2.5 px-2 text-right font-mono">$64,662.24</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 text-luma-espressoLight">(-) M.O. DIRECTA</td>
+                  <td class="py-2.5 text-right font-mono">$14,970.00</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 text-luma-espressoLight">(-) M.O. INDIRECTA</td>
+                  <td class="py-2.5 text-right font-mono">$16,547.00</td>
+                </tr>
+                <tr class="bg-luma-sand/60 font-bold text-luma-espresso">
+                  <td class="py-2.5 px-2">(=) UTILIDAD ANTES DE ISR</td>
+                  <td class="py-2.5 px-2 text-right font-mono">$33,148.00</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 text-luma-espressoLight">(-) ISR (30%)</td>
+                  <td class="py-2.5 text-right font-mono text-red-800">$9,944.35</td>
+                </tr>
+                <tr class="bg-emerald-900 text-white font-bold">
+                  <td class="py-3 px-2.5 rounded-l-xl">(=) UTILIDAD NETA</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-base rounded-r-xl">$23,203.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Gráfico Mini Chart.js Estado de Resultados -->
+          <div class="mt-4 pt-3 border-t border-luma-sandDark">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-luma-espressoLight mb-2 text-center">Estructura de Ingresos y Utilidad</p>
+            <div class="h-44">
+              <canvas id="resultadosChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Estado de Situación Financiera (Balance General) -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-luma-sandDark shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="border-b border-luma-sandDark pb-3 mb-3">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-luma-terracotta">Estado Financiero 03</span>
+              <h3 class="font-serif text-lg font-bold text-luma-espresso">Estado de Situación Financiera</h3>
+              <p class="text-[11px] text-luma-espressoLight">Balance General · LUMA, S.A. de C.V.</p>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <!-- Activo Circulante -->
+              <div>
+                <h4 class="font-bold text-luma-terracotta uppercase tracking-wider text-[11px] mb-1">Activos Circulantes</h4>
+                <table class="w-full">
+                  <tbody class="divide-y divide-luma-sand/50">
+                    <tr><td class="py-1">Banco</td><td class="py-1 text-right font-mono">$843,920</td></tr>
+                    <tr><td class="py-1">Almacén M.P.</td><td class="py-1 text-right font-mono">$110,360</td></tr>
+                    <tr><td class="py-1">Almacén P.P.</td><td class="py-1 text-right font-mono">$5</td></tr>
+                    <tr><td class="py-1">Almacén de A.T.</td><td class="py-1 text-right font-mono">$61,680</td></tr>
+                    <tr><td class="py-1">IVA a Favor</td><td class="py-1 text-right font-mono">$17,181</td></tr>
+                    <tr class="font-bold bg-luma-cream"><td class="py-1.5 px-1.5">Total Activo Circulante</td><td class="py-1.5 px-1.5 text-right font-mono">$1,033,146</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Activo Fijo -->
+              <div>
+                <h4 class="font-bold text-luma-terracotta uppercase tracking-wider text-[11px] mb-1">Activo Fijo</h4>
+                <table class="w-full">
+                  <tbody class="divide-y divide-luma-sand/50">
+                    <tr><td class="py-1">Maquinaria</td><td class="py-1 text-right font-mono">$400,000</td></tr>
+                    <tr><td class="py-1">Edificio</td><td class="py-1 text-right font-mono">$1,200,000</td></tr>
+                    <tr><td class="py-1">Eq. Reparto</td><td class="py-1 text-right font-mono">$180,000</td></tr>
+                    <tr class="font-bold bg-luma-cream"><td class="py-1.5 px-1.5">Total Activo Fijo</td><td class="py-1.5 px-1.5 text-right font-mono">$1,780,000</td></tr>
+                    <tr class="bg-luma-espresso text-luma-gold font-bold"><td class="py-2 px-2 rounded-l-lg">TOTAL ACTIVOS</td><td class="py-2 px-2 text-right font-mono rounded-r-lg">$2,813,146</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pasivo y Capital -->
+              <div class="pt-1">
+                <h4 class="font-bold text-luma-terracotta uppercase tracking-wider text-[11px] mb-1">Pasivo y Capital Contable</h4>
+                <table class="w-full">
+                  <tbody class="divide-y divide-luma-sand/50">
+                    <tr><td class="py-1">Pasivo: ISR por Pagar</td><td class="py-1 text-right font-mono">$9,944</td></tr>
+                    <tr><td class="py-1">Capital Social</td><td class="py-1 text-right font-mono">$2,780,000</td></tr>
+                    <tr><td class="py-1">Utilidad Neta</td><td class="py-1 text-right font-mono">$23,203</td></tr>
+                    <tr class="bg-luma-terracotta text-white font-bold"><td class="py-2 px-2 rounded-l-lg">TOTAL PASIVO + CAPITAL</td><td class="py-2 px-2 text-right font-mono rounded-r-lg">$2,813,146</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 text-center">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+              <i class="fa-solid fa-check-circle"></i> Ecuación Contable Verificada (A = P + C)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Visual Comparativo de Costos y Activos (Chart.js) -->
+      <div class="bg-white rounded-3xl p-6 border border-luma-sandDark shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-luma-terracotta">Análisis Gráfico</span>
+          <h3 class="font-serif text-xl font-bold text-luma-espresso mt-1">Composición del Costo de Producción ($96,994.42)</h3>
+          <p class="text-xs text-luma-espressoLight mt-1 mb-4">Distribución porcentual entre Materia Prima Directa ($41,980.00), Mano de Obra Directa ($14,968.94) y Cargos Indirectos ($40,045.48).</p>
+          <div class="h-52">
+            <canvas id="costosDoughnutChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-luma-cream rounded-2xl p-5 border border-luma-gold/40 space-y-3">
+          <h4 class="font-serif font-bold text-lg text-luma-espresso">Conclusión Ejecutiva del Proyecto</h4>
+          <p class="text-xs sm:text-sm text-luma-espressoLight leading-relaxed">
+            <strong>LUMA, S.A. de C.V.</strong> demuestra una estructura jurídica, fiscal y operativa sólida en Santiago de Querétaro, cumpliendo íntegramente con la Ley General de Sociedades Mercantiles, el registro ante el SAT (<span class="font-mono font-bold text-luma-espresso">LUM261101SAT</span>) y el control de costos por órdenes y procesos.
+          </p>
+          <p class="text-xs sm:text-sm text-luma-espressoLight leading-relaxed">
+            Con una capacidad productiva de <strong>3,000 termos mensuales</strong> de acero inoxidable 304 y un margen bruto del <strong>40%</strong>, la compañía genera una utilidad neta de <strong>$23,203.00 MXN</strong> en su primer mes de operación, manteniendo liquidez bancaria por <strong>$843,920.00 MXN</strong> y solvencia patrimonial total de <strong>$2,813,146.00 MXN</strong>.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button onclick="goToSlide(0)" class="px-4 py-2 rounded-xl bg-luma-espresso text-luma-cream text-xs font-bold hover:bg-luma-terracotta transition cursor-pointer">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Volver a la Portada
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA INFERIOR DE NAVEGACIÓN POR PUNTOS DE DIAPOSITIVAS -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 bg-luma-cream/95 backdrop-blur-md border-t border-luma-sandDark py-2.5 px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="text-[11px] font-semibold text-luma-espressoLight hidden sm:block">
+        UPQ · LCIA227 · LUMA, S.A. de C.V.
+      </div>
+
+      <!-- Indicadores de diapositivas (1 a 8) -->
+      <div id="bottomSlideDots" class="flex items-center gap-1.5 sm:gap-2 mx-auto sm:mx-0">
+        <!-- Generado por JS -->
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="prevBtnBottom" onclick="prevSlide()" class="px-3 py-1.5 rounded-lg bg-white border border-luma-sandDark text-xs font-bold text-luma-espresso hover:bg-luma-sand disabled:opacity-40 cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <span id="footerCounter" class="text-xs font-mono font-bold text-luma-espresso px-1">1 / 8</span>
+        <button id="nextBtnBottom" onclick="nextSlide()" class="px-3 py-1.5 rounded-lg bg-luma-terracotta text-xs font-bold text-white hover:bg-luma-espresso disabled:opacity-40 cursor-pointer">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       LÓGICA INTERACTIVA DE LA PRESENTACIÓN EJECUTIVA
+       ========================================================================= -->
+  <script>
+    // Metadatos de las 8 diapositivas
+    const slidesMeta = [
+      { id: 0, short: 'Portada', title: 'Portada Institucional UPQ · LUMA', icon: 'fa-building-columns' },
+      { id: 1, short: 'Identidad', title: 'Identidad Corporativa y Filosofía', icon: 'fa-compass' },
+      { id: 2, short: 'Marco Legal', title: 'Acta Constitutiva, Estatutos y SAT', icon: 'fa-scale-balanced' },
+      { id: 3, short: 'Producto y MP', title: 'Producto, Maquinaria y Materias Primas', icon: 'fa-flask' },
+      { id: 4, short: 'Producción', title: 'Proceso Productivo y Flujo Operativo', icon: 'fa-gears' },
+      { id: 5, short: 'Capital Humano', title: 'Organigrama y Nóminas', icon: 'fa-users' },
+      { id: 6, short: 'Contabilidad', title: 'Libro Diario, Kardex y Facturas', icon: 'fa-book' },
+      { id: 7, short: 'Finanzas', title: 'Estados Financieros y Costos', icon: 'fa-chart-pie' },
+    ];
+
+    let currentSlide = 0;
+    let chartsInitialized = false;
+
+    // Datos completos del Libro Diario (12 Asientos exactos del documento)
+    const libroDiarioData = [
+      { asiento: 1, fecha: '01-Nov-26', concepto: 'BANCO', parcial: '', debe: '$1,000,000.00', haber: '', isMain: true },
+      { asiento: 1, fecha: '', concepto: '   VANESSA (Aportación Capital)', parcial: '$500,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 1, fecha: '', concepto: '   RENATA (Aportación Capital)', parcial: '$500,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 1, fecha: '', concepto: 'MAQUINARIA', parcial: '', debe: '$400,000.00', haber: '', isMain: true },
+      { asiento: 1, fecha: '', concepto: 'EDIFICIO', parcial: '', debe: '$1,200,000.00', haber: '', isMain: true },
+      { asiento: 1, fecha: '', concepto: 'EQ REPARTO', parcial: '', debe: '$180,000.00', haber: '', isMain: true },
+      { asiento: 1, fecha: '', concepto: 'CAPITAL', parcial: '', debe: '', haber: '$2,780,000.00', isMain: true },
+
+      { asiento: 2, fecha: '03-Nov-26', concepto: 'ALMACÉN M.P.', parcial: '', debe: '$66,240.00', haber: '', isMain: true },
+      { asiento: 2, fecha: '', concepto: '   TAPAS', parcial: '$30,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 2, fecha: '', concepto: '   LÁMINAS DE ACERO', parcial: '$3,040.00', debe: '', haber: '', isMain: false },
+      { asiento: 2, fecha: '', concepto: '   POPOTE', parcial: '$30,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 2, fecha: '', concepto: '   PINTURA', parcial: '$3,200.00', debe: '', haber: '', isMain: false },
+      { asiento: 2, fecha: '', concepto: 'IVA ACREDITABLE', parcial: '', debe: '$10,598.40', haber: '', isMain: true },
+      { asiento: 2, fecha: '', concepto: 'BANCO', parcial: '', debe: '', haber: '$76,838.40', isMain: true },
+
+      { asiento: 3, fecha: '05-Nov-26', concepto: 'ALMACÉN M.P.', parcial: '', debe: '$28,500.00', haber: '', isMain: true },
+      { asiento: 3, fecha: '', concepto: '   CAJAS', parcial: '$11,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 3, fecha: '', concepto: '   BOLSA PROTECTORA', parcial: '$17,500.00', debe: '', haber: '', isMain: false },
+      { asiento: 3, fecha: '', concepto: 'IVA ACREDITABLE', parcial: '', debe: '$4,560.00', haber: '', isMain: true },
+      { asiento: 3, fecha: '', concepto: 'BANCO', parcial: '', debe: '', haber: '$33,060.00', isMain: true },
+
+      { asiento: 4, fecha: '08-Nov-26', concepto: 'ALMACÉN M.P.', parcial: '', debe: '$134,300.00', haber: '', isMain: true },
+      { asiento: 4, fecha: '', concepto: '   TAPAS', parcial: '$70,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 4, fecha: '', concepto: '   POPOTES', parcial: '$60,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 4, fecha: '', concepto: '   PINTURA', parcial: '$2,400.00', debe: '', haber: '', isMain: false },
+      { asiento: 4, fecha: '', concepto: '   LÁMINAS DE ACERO', parcial: '$1,900.00', debe: '', haber: '', isMain: false },
+      { asiento: 4, fecha: '', concepto: 'IVA ACREDITABLE', parcial: '', debe: '$21,488.00', haber: '', isMain: true },
+      { asiento: 4, fecha: '', concepto: 'BANCO', parcial: '', debe: '', haber: '$155,788.00', isMain: true },
+
+      { asiento: 5, fecha: '15-Nov-26', concepto: 'MANO OBRA DIRECTA', parcial: '', debe: '$14,968.74', haber: '', isMain: true },
+      { asiento: 5, fecha: '', concepto: '   OPERADOR EMPAQUE', parcial: '$4,454.86', debe: '', haber: '', isMain: false },
+      { asiento: 5, fecha: '', concepto: '   OPERADOR DE SELLADO', parcial: '$5,256.94', debe: '', haber: '', isMain: false },
+      { asiento: 5, fecha: '', concepto: '   OPERADOR DE ENSAMBLE', parcial: '$5,256.94', debe: '', haber: '', isMain: false },
+      { asiento: 5, fecha: '', concepto: 'MANO OBRA INDIRECTA', parcial: '', debe: '$16,545.68', haber: '', isMain: true },
+      { asiento: 5, fecha: '', concepto: '   MONTACARGAS', parcial: '$5,256.94', debe: '', haber: '', isMain: false },
+      { asiento: 5, fecha: '', concepto: '   ENCARGADO ALMACÉN', parcial: '$6,165.39', debe: '', haber: '', isMain: false },
+      { asiento: 5, fecha: '', concepto: '   REPARTIDOR', parcial: '$5,524.30', debe: '', haber: '', isMain: false },
+      { asiento: 5, fecha: '', concepto: '   VENDEDOR', parcial: '$4,855.99', debe: '', haber: '', isMain: false },
+      { asiento: 5, fecha: '', concepto: 'BANCO', parcial: '', debe: '', haber: '$31,514.42', isMain: true },
+
+      { asiento: 6, fecha: '20-Nov-26', concepto: 'ALMACÉN M.P. (Salida)', parcial: '', debe: '', haber: '$64,340.00', isMain: true },
+      { asiento: 6, fecha: '', concepto: '   TAPAS', parcial: '$30,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 6, fecha: '', concepto: '   PINTURA', parcial: '$3,200.00', debe: '', haber: '', isMain: false },
+      { asiento: 6, fecha: '', concepto: '   POPOTES', parcial: '$22,500.00', debe: '', haber: '', isMain: false },
+      { asiento: 6, fecha: '', concepto: '   LÁMINA ACERO', parcial: '$1,140.00', debe: '', haber: '', isMain: false },
+      { asiento: 6, fecha: '', concepto: '   BOLSA PROTECTORA', parcial: '$7,500.00', debe: '', haber: '', isMain: false },
+      { asiento: 6, fecha: '', concepto: 'ALMACÉN P.P. (Entrada)', parcial: '', debe: '$64,340.00', haber: '', isMain: true },
+
+      { asiento: 7, fecha: '22-Nov-26', concepto: 'ALMACÉN M.P.', parcial: '', debe: '$40,000.00', haber: '', isMain: true },
+      { asiento: 7, fecha: '', concepto: '   CAJAS', parcial: '$40,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 7, fecha: '', concepto: 'IVA ACREDITABLE', parcial: '', debe: '$6,400.00', haber: '', isMain: true },
+      { asiento: 7, fecha: '', concepto: 'BANCO', parcial: '', debe: '', haber: '$46,400.00', isMain: true },
+
+      { asiento: 8, fecha: '22-Nov-26', concepto: 'ALMACÉN M.P. (Salida)', parcial: '', debe: '', haber: '$15,000.00', isMain: true },
+      { asiento: 8, fecha: '', concepto: '   CAJAS', parcial: '$15,000.00', debe: '', haber: '', isMain: false },
+      { asiento: 8, fecha: '', concepto: 'ALMACÉN P.P. (Entrada)', parcial: '', debe: '$15,000.00', haber: '', isMain: true },
+
+      { asiento: 9, fecha: '23-Nov-26', concepto: 'ALMACÉN P.P. (Salida Lote 1)', parcial: '', debe: '', haber: '$79,335.00', isMain: true },
+      { asiento: 9, fecha: '', concepto: '   CAJAS ($15,000) · BOLSA ($7,500) · PINTURA ($3,200)', parcial: '$25,700.00', debe: '', haber: '', isMain: false },
+      { asiento: 9, fecha: '', concepto: '   TAPAS ($30,000) · POPOTE ($22,500) · LÁMINAS ($1,140)', parcial: '$53,640.00', debe: '', haber: '', isMain: false },
+      { asiento: 9, fecha: '', concepto: 'ALMACÉN A.T. (Entrada 1,500 pzas)', parcial: '', debe: '$79,335.00', haber: '', isMain: true },
+
+      { asiento: 10, fecha: '27-Nov-26', concepto: 'ALMACÉN M.P. (Salida Lote 2)', parcial: '', debe: '', haber: '$79,340.00', isMain: true },
+      { asiento: 10, fecha: '', concepto: '   TAPAS ($30,000) · PINTURA ($3,200) · POPOTES ($22,500)', parcial: '$55,700.00', debe: '', haber: '', isMain: false },
+      { asiento: 10, fecha: '', concepto: '   LÁMINA ($1,140) · BOLSA ($7,500) · CAJAS ($15,000)', parcial: '$23,640.00', debe: '', haber: '', isMain: false },
+      { asiento: 10, fecha: '', concepto: 'ALMACÉN P.P. (Entrada Lote 2)', parcial: '', debe: '$79,340.00', haber: '', isMain: true },
+
+      { asiento: 11, fecha: '29-Nov-26', concepto: 'ALMACÉN P.P. (Salida Lote 2)', parcial: '', debe: '', haber: '$79,340.00', isMain: true },
+      { asiento: 11, fecha: '', concepto: '   TAPAS ($30,000) · PINTURA ($3,200) · POPOTES ($22,500)', parcial: '$55,700.00', debe: '', haber: '', isMain: false },
+      { asiento: 11, fecha: '', concepto: '   LÁMINA ($1,140) · BOLSA ($7,500) · CAJAS ($15,000)', parcial: '$23,640.00', debe: '', haber: '', isMain: false },
+      { asiento: 11, fecha: '', concepto: 'ALMACÉN A.T. (Entrada 1,500 pzas)', parcial: '', debe: '$79,340.00', haber: '', isMain: true },
+
+      { asiento: 12, fecha: '30-Nov-26', concepto: 'BANCO', parcial: '', debe: '$187,521.73', haber: '', isMain: true },
+      { asiento: 12, fecha: '', concepto: 'VENTA (3,000 Termos LUMA)', parcial: '', debe: '', haber: '$161,656.66', isMain: true },
+      { asiento: 12, fecha: '', concepto: 'IVA TRASLADADO', parcial: '', debe: '', haber: '$25,865.07', isMain: true },
+      { asiento: 12, fecha: '', concepto: 'COSTO DE VENTAS', parcial: '', debe: '$96,994.42', haber: '', isMain: true },
+      { asiento: 12, fecha: '', concepto: 'ALMACÉN DE A.T.', parcial: '', debe: '', haber: '$96,994.42', isMain: true },
+    ];
+
+    // Datos de las Tarjetas de Almacén (Kardex)
+    const kardexData = {
+      mpd: [
+        {
+          title: 'Láminas Acero M.P.D.',
+          rows: [
+            ['1', '03-Nov-26', '0', '32,000', '0', '32,000', '$0.095', '$3,040', '$0', '$3,040'],
+            ['2', '08-Nov-26', '32,000', '20,000', '0', '52,000', '$0.095', '$1,900', '$0', '$4,940'],
+            ['3', '20-Nov-26', '52,000', '0', '12,000', '40,000', '$0.095', '$0', '$1,140', '$3,800'],
+            ['4', '27-Nov-26', '40,000', '0', '12,000', '28,000', '$0.095', '$0', '$1,140', '$2,660'],
+          ]
+        },
+        {
+          title: 'Tapas M.P.D.',
+          rows: [
+            ['1', '03-Nov-26', '0', '1,500', '0', '1,500', '$20.00', '$30,000', '$0', '$30,000'],
+            ['2', '08-Nov-26', '1,500', '3,500', '0', '5,000', '$20.00', '$70,000', '$0', '$100,000'],
+            ['3', '20-Nov-26', '5,000', '0', '1,500', '3,500', '$20.00', '$0', '$30,000', '$70,000'],
+            ['4', '27-Nov-26', '3,500', '0', '1,500', '2,000', '$20.00', '$0', '$30,000', '$40,000'],
+          ]
+        },
+        {
+          title: 'Popote M.P.D.',
+          rows: [
+            ['1', '03-Nov-26', '0', '2,000', '0', '2,000', '$15.00', '$30,000', '$0', '$30,000'],
+            ['2', '08-Nov-26', '2,000', '4,000', '0', '6,000', '$15.00', '$60,000', '$0', '$90,000'],
+            ['3', '20-Nov-26', '6,000', '0', '1,500', '4,500', '$15.00', '$0', '$22,500', '$67,500'],
+            ['4', '27-Nov-26', '4,500', '0', '1,500', '3,000', '$15.00', '$0', '$22,500', '$45,000'],
+          ]
+        },
+        {
+          title: 'Pintura Electrostática M.P.D.',
+          rows: [
+            ['1', '03-Nov-26', '0', '20,000', '0', '20,000', '$0.16', '$3,200', '$0', '$3,200'],
+            ['2', '08-Nov-26', '20,000', '15,000', '0', '35,000', '$0.16', '$2,400', '$0', '$5,600'],
+            ['3', '20-Nov-26', '35,000', '0', '20,000', '15,000', '$0.16', '$0', '$3,200', '$2,400'],
+            ['4', '27-Nov-26', '15,000', '0', '20,000', '15,000', '$0.16', '$0', '$3,200', '$2,400'],
+          ]
+        }
+      ],
+      mpi: [
+        {
+          title: 'Cajas Individuales M.P.I.',
+          rows: [
+            ['1', '05-Nov-26', '0', '1,100', '0', '1,100', '$10.00', '$11,000', '$0', '$11,000'],
+            ['2', '22-Nov-26', '1,100', '4,000', '0', '5,100', '$10.00', '$40,000', '$0', '$51,000'],
+            ['3', '23-Nov-26', '5,100', '0', '1,100', '4,000', '$10.00', '$0', '$11,000', '$40,000'],
+            ['4', '23-Nov-26', '4,000', '0', '400', '3,600', '$10.00', '$0', '$4,000', '$36,000'],
+            ['5', '27-Nov-26', '3,600', '0', '1,500', '2,100', '$10.00', '$0', '$15,000', '$21,000'],
+          ]
+        },
+        {
+          title: 'Bolsa Protectora M.P.I.',
+          rows: [
+            ['1', '05-Nov-26', '0', '3,500', '0', '3,500', '$5.00', '$17,500', '$0', '$17,500'],
+            ['2', '20-Nov-26', '3,500', '0', '1,500', '2,000', '$5.00', '$0', '$7,500', '$10,000'],
+            ['3', '27-Nov-26', '2,000', '0', '1,500', '500', '$5.00', '$0', '$7,500', '$2,500'],
+          ]
+        }
+      ],
+      pp: [
+        {
+          title: 'Tapas (Producción en Proceso)',
+          rows: [
+            ['1', '20-Nov-26', '0', '1,500', '0', '1,500', '$20.00', '$30,000', '$0', '$30,000'],
+            ['2', '23-Nov-26', '1,500', '0', '1,500', '0', '$20.00', '$0', '$30,000', '$0'],
+            ['3', '27-Nov-26', '0', '1,500', '0', '1,500', '$20.00', '$30,000', '$0', '$30,000'],
+            ['4', '29-Nov-26', '1,500', '0', '1,500', '0', '$20.00', '$0', '$30,000', '$0'],
+          ]
+        },
+        {
+          title: 'Pintura (Producción en Proceso)',
+          rows: [
+            ['1', '20-Nov-26', '0', '20,000', '0', '20,000', '$0.16', '$3,200', '$0', '$3,200'],
+            ['2', '23-Nov-26', '20,000', '0', '20,000', '0', '$0.16', '$0', '$3,200', '$0'],
+            ['3', '27-Nov-26', '0', '20,000', '0', '20,000', '$0.16', '$3,200', '$0', '$3,200'],
+            ['4', '29-Nov-26', '20,000', '0', '20,000', '0', '$0.16', '$0', '$3,200', '$0'],
+          ]
+        },
+        {
+          title: 'Bolsa Protectora (Producción en Proceso)',
+          rows: [
+            ['1', '20-Nov-26', '0', '1,500', '0', '1,500', '$5.00', '$7,500', '$0', '$7,500'],
+            ['2', '23-Nov-26', '1,500', '0', '1,500', '0', '$5.00', '$0', '$7,500', '$0'],
+            ['3', '27-Nov-26', '0', '1,500', '0', '1,500', '$5.00', '$7,500', '$0', '$7,500'],
+            ['4', '29-Nov-26', '1,500', '0', '1,500', '0', '$5.00', '$0', '$7,500', '$0'],
+          ]
+        },
+        {
+          title: 'Popotes (Producción en Proceso)',
+          rows: [
+            ['1', '20-Nov-26', '0', '1,500', '0', '1,500', '$15.00', '$22,500', '$0', '$22,500'],
+            ['2', '23-Nov-26', '1,500', '0', '1,500', '0', '$15.00', '$0', '$22,500', '$0'],
+            ['3', '27-Nov-26', '0', '1,500', '0', '1,500', '$15.00', '$22,500', '$0', '$22,500'],
+            ['4', '29-Nov-26', '1,500', '0', '1,500', '0', '$15.00', '$0', '$22,500', '$0'],
+          ]
+        },
+        {
+          title: 'Lámina Acero (Producción en Proceso)',
+          rows: [
+            ['1', '20-Nov-26', '0', '12,000', '0', '12,000', '$0.095', '$1,140', '$0', '$1,140'],
+            ['2', '23-Nov-26', '12,000', '0', '12,000', '0', '$0.095', '$0', '$1,140', '$0'],
+            ['3', '27-Nov-26', '0', '12,000', '0', '12,000', '$0.095', '$1,140', '$0', '$1,140'],
+            ['4', '29-Nov-26', '12,000', '0', '12,000', '0', '$0.095', '$0', '$1,140', '$0'],
+          ]
+        },
+        {
+          title: 'Caja Individual (Producción en Proceso)',
+          rows: [
+            ['1', '23-Nov-26', '0', '1,100', '0', '1,100', '$10.00', '$11,000', '$0', '$11,000'],
+            ['2', '23-Nov-26', '1,100', '400', '0', '1,500', '$10.00', '$4,000', '$0', '$15,000'],
+            ['3', '23-Nov-26', '1,500', '0', '1,100', '400', '$10.00', '$0', '$11,000', '$4,000'],
+            ['4', '23-Nov-26', '400', '0', '400', '0', '$10.00', '$0', '$4,000', '$0'],
+            ['5', '27-Nov-26', '0', '1,500', '0', '1,500', '$10.00', '$15,000', '$0', '$15,000'],
+            ['6', '29-Nov-26', '1,500', '0', '1,500', '0', '$10.00', '$0', '$15,000', '$0'],
+          ]
+        }
+      ],
+      at: [
+        {
+          title: 'Artículos Terminados — Termos LUMA 750 ml (P.U. $52.89)',
+          rows: [
+            ['1', '23-Nov-26', '0', '1,500', '0', '1,500', '$52.89', '$79,335', '$0', '$79,335'],
+            ['2', '29-Nov-26', '1,500', '1,500', '0', '3,000', '$52.89', '$79,335', '$0', '$158,670'],
+            ['3', '30-Nov-26', '3,000', '0', '1,500', '1,500', '$52.89', '$0', '$79,335', '$79,335'],
+            ['4', '30-Nov-26', '1,500', '0', '1,500', '0', '$52.89', '$0', '$79,335', '$0'],
+          ]
+        }
+      ]
+    };
+
+    // Datos de las 9 Facturas CFDI
+    const facturasData = [
+      { fecha: '03/11/26', emisor: 'Acero y Cilindros del Bajío, S.A. de C.V.', rfc: 'ACB240101XXX', desc: 'LÁMINAS (P1 · KG)', cant: '32', pu: '$95.00', sub: '$3,040.00', iva: '$486.40', total: '$3,526.40' },
+      { fecha: '03/11/26', emisor: 'Polímeros y Tapas Térmicas de Querétaro, S.A. de C.V.', rfc: 'PTT240215XX0', desc: 'TAPAS DE PP (P23 · PIEZA)', cant: '1,500', pu: '$20.00', sub: '$30,000.00', iva: '$4,800.00', total: '$34,800.00' },
+      { fecha: '03/11/26', emisor: 'Empaques Industriales del Centro, S.A. de C.V.', rfc: 'EIC24042098O', desc: 'POPOTE GRADO ALIM. (P2 · PIEZA)', cant: '2,000', pu: '$15.00', sub: '$30,000.00', iva: '$4,800.00', total: '$34,800.00' },
+      { fecha: '03/11/26', emisor: 'Prisa Pinturas S.A. de S.V.', rfc: 'DRI240101P16', desc: 'PINTURA ELECTROSTÁTICA (P2 · KG)', cant: '20', pu: '$160.00', sub: '$3,200.00', iva: '$512.00', total: '$3,712.00' },
+      { fecha: '05/11/26', emisor: 'ECOBASA – Empaques y Corrugados del Bajío, S.A. de C.V.', rfc: 'EEC240101P16', desc: 'CAJAS DE CARTÓN (P2 · PZA)', cant: '1,100', pu: '$10.00', sub: '$11,000.00', iva: '$1,760.00', total: '$12,760.00' },
+      { fecha: '05/11/26', emisor: 'ECOBASA – Empaques y Corrugados del Bajío, S.A. de C.V.', rfc: 'EEC240101P16', desc: 'BOLSA PROTECTORA (P2 · PZA)', cant: '3,500', pu: '$5.00', sub: '$17,500.00', iva: '$2,800.00', total: '$20,300.00' },
+      { fecha: '08/11/26', emisor: 'Acero y Cilindros del Bajío, S.A. de C.V.', rfc: 'ACB240101XXX', desc: 'LÁMINAS (P1 · KG)', cant: '20', pu: '$95.00', sub: '$1,900.00', iva: '$304.00', total: '$2,204.00' },
+      { fecha: '08/11/26', emisor: 'Polímeros y Tapas Térmicas de Querétaro, S.A. de C.V.', rfc: 'PTT240215XX0', desc: 'TAPAS DE PP (P23 · PIEZA)', cant: '3,500', pu: '$20.00', sub: '$70,000.00', iva: '$11,200.00', total: '$81,200.00' },
+      { fecha: '08/11/26', emisor: 'Empaques Industriales del Centro, S.A. de C.V.', rfc: 'EIC24042098O', desc: 'POPOTE GRADO ALIM. (P2 · PIEZA)', cant: '4,000', pu: '$15.00', sub: '$60,000.00', iva: '$9,600.00', total: '$69,600.00' },
+      { fecha: '08/11/26', emisor: 'Prisa Pinturas S.A. de S.V.', rfc: 'DRI240101P16', desc: 'PINTURA ELECTROSTÁTICA (P2 · KG)', cant: '15', pu: '$160.00', sub: '$2,400.00', iva: '$384.00', total: '$2,784.00' },
+      { fecha: '22/11/26', emisor: 'ECOBASA – Empaques y Corrugados del Bajío, S.A. de C.V.', rfc: 'EEC240101P16', desc: 'CAJAS DE CARTÓN (P2 · PZA)', cant: '4,000', pu: '$10.00', sub: '$40,000.00', iva: '$6,400.00', total: '$46,400.00' },
+    ];
+
+    // Inicialización al cargar DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      buildNavUI();
+      renderLibroDiario(libroDiarioData);
+      selectKardexGroup('mpd', document.querySelector('.kardex-group-btn'));
+      renderFacturas();
+      updateSlideUI();
+
+      // Eventos de teclado (Flechas Izquierda / Derecha)
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+        if (e.key === 'Escape') closeNavDrawer();
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', openNavDrawer);
+      document.getElementById('toggleDrawerBtn').addEventListener('click', openNavDrawer);
+    });
+
+    // Construir índice lateral y puntos inferiores
+    function buildNavUI() {
+      const drawerList = document.getElementById('drawerSlideList');
+      const bottomDots = document.getElementById('bottomSlideDots');
+
+      drawerList.innerHTML = slidesMeta.map((s, idx) => `
+        <button onclick="goToSlide(${idx}); closeNavDrawer();" id="drawer-item-${idx}"
+          class="w-full text-left px-3.5 py-3 rounded-xl flex items-center gap-3 text-xs font-semibold transition cursor-pointer ${idx === 0 ? 'bg-luma-espresso text-luma-cream shadow-sm' : 'text-luma-espresso hover:bg-luma-sand'}">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold ${idx === 0 ? 'bg-luma-terracotta text-white' : 'bg-luma-sand text-luma-espresso'}">
+            ${idx + 1}
+          </span>
+          <div class="truncate">
+            <span class="block truncate">${s.title}</span>
+          </div>
+        </button>
+      `).join('');
+
+      bottomDots.innerHTML = slidesMeta.map((s, idx) => `
+        <button onclick="goToSlide(${idx})" id="dot-item-${idx}" title="${idx + 1}. ${s.title}"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${idx === 0 ? 'bg-luma-espresso text-luma-gold shadow-2xs' : 'bg-luma-sand/70 text-luma-espressoLight hover:bg-luma-gold/40'}">
+          <span class="hidden md:inline">${idx + 1}. ${s.short}</span>
+          <span class="md:hidden">${idx + 1}</span>
+        </button>
+      `).join('');
+    }
+
+    // Navegación entre diapositivas
+    function goToSlide(index) {
+      if (index < 0 || index >= slidesMeta.length) return;
+      document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+      currentSlide = index;
+      document.getElementById(`slide-${currentSlide}`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateSlideUI();
+
+      // Inicializar gráficos financieros al entrar a la Sección 8
+      if (currentSlide === 7 && !chartsInitialized) {
+        initFinancialCharts();
+        chartsInitialized = true;
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < slidesMeta.length - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function updateSlideUI() {
+      const meta = slidesMeta[currentSlide];
+      document.getElementById('headerSlideTag').textContent = `Diapositiva ${currentSlide + 1} de ${slidesMeta.length}`;
+      document.getElementById('headerSlideTitle').textContent = meta.title;
+      document.getElementById('footerCounter').textContent = `${currentSlide + 1} / ${slidesMeta.length}`;
+      document.getElementById('progressBar').style.width = `${((currentSlide + 1) / slidesMeta.length) * 100}%`;
+
+      document.getElementById('prevBtnTop').disabled = currentSlide === 0;
+      document.getElementById('prevBtnBottom').disabled = currentSlide === 0;
+      document.getElementById('nextBtnTop').disabled = currentSlide === slidesMeta.length - 1;
+      document.getElementById('nextBtnBottom').disabled = currentSlide === slidesMeta.length - 1;
+
+      slidesMeta.forEach((_, idx) => {
+        const dItem = document.getElementById(`drawer-item-${idx}`);
+        const dot = document.getElementById(`dot-item-${idx}`);
+        if (idx === currentSlide) {
+          dItem.className = 'w-full text-left px-3.5 py-3 rounded-xl flex items-center gap-3 text-xs font-semibold transition cursor-pointer bg-luma-espresso text-luma-cream shadow-sm';
+          dot.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-luma-espresso text-luma-gold shadow-2xs';
+        } else {
+          dItem.className = 'w-full text-left px-3.5 py-3 rounded-xl flex items-center gap-3 text-xs font-semibold transition cursor-pointer text-luma-espresso hover:bg-luma-sand';
+          dot.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer bg-luma-sand/70 text-luma-espressoLight hover:bg-luma-gold/40';
+        }
+      });
+    }
+
+    // Drawer Lateral
+    function openNavDrawer() {
+      document.getElementById('navDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('navDrawer').classList.remove('-translate-x-full');
+    }
+    function closeNavDrawer() {
+      document.getElementById('navDrawerBackdrop').classList.add('hidden');
+      document.getElementById('navDrawer').classList.add('-translate-x-full');
+    }
+
+    // Interacción Valores (Sección 2)
+    function highlightValor(card) {
+      document.querySelectorAll('.valor-card').forEach(c => {
+        c.className = 'valor-card cursor-pointer rounded-2xl p-5 bg-luma-cream/60 border border-luma-sandDark hover:border-luma-gold transition-all';
+      });
+      card.className = 'valor-card cursor-pointer rounded-2xl p-5 bg-luma-cream border-2 border-luma-terracotta shadow-sm transition-all';
+    }
+
+    // Pestañas Marco Legal (Sección 3)
+    function switchLegalTab(tabKey, btn) {
+      document.querySelectorAll('.legal-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`legal-tab-${tabKey}`).classList.remove('hidden');
+
+      document.querySelectorAll('.legal-tab-btn').forEach(b => {
+        b.className = 'legal-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-luma-espresso border border-luma-sandDark hover:bg-luma-sand transition cursor-pointer';
+      });
+      btn.className = 'legal-tab-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-luma-espresso text-luma-cream shadow-sm transition cursor-pointer';
+    }
+
+    // Acordeón Estatutos
+    function toggleAccordion(btn) {
+      btn.closest('.accordion-item').classList.toggle('open');
+    }
+    let allEstatutosOpen = false;
+    function toggleAllEstatutos() {
+      allEstatutosOpen = !allEstatutosOpen;
+      document.querySelectorAll('#estatutosAccordion .accordion-item').forEach(item => {
+        if (allEstatutosOpen) item.classList.add('open');
+        else item.classList.remove('open');
+      });
+    }
+
+    // Calculadora de Materia Prima (Sección 4)
+    function setSliderVal(val) {
+      const slider = document.getElementById('loteSlider');
+      slider.value = val;
+      updateMaterialCalc(val);
+    }
+
+    function updateMaterialCalc(units) {
+      const u = parseInt(units, 10) || 1;
+      const fmt = new Intl.NumberFormat('es-MX');
+      const fmtCurr = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+      document.getElementById('calcUnitsBadge').textContent = `${fmt.format(u)} ${u === 1 ? 'termo' : 'termos'}`;
+      const steelKg = (u * 0.44).toFixed(2);
+      const laminas = ((u * 8) / 1000).toFixed(2);
+      document.getElementById('calcSteel').textContent = `${steelKg} kg (${laminas} láminas)`;
+      document.getElementById('calcCaps').textContent = `${fmt.format(u)} pzas`;
+      document.getElementById('calcStraws').textContent = `${fmt.format(u)} pzas`;
+      document.getElementById('calcPaint').textContent = `${(u * 0.012).toFixed(3)} kg`;
+      document.getElementById('calcCostTotal').textContent = `${fmtCurr.format(u * 39.63)} MXN`;
+    }
+
+    // Filtro Nómina (Sección 6)
+    function filterNomina(tipo, btn) {
+      document.querySelectorAll('.nomina-filter-btn').forEach(b => {
+        b.className = 'nomina-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-sand text-luma-espresso hover:bg-luma-gold/40 cursor-pointer';
+      });
+      btn.className = 'nomina-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-espresso text-luma-cream cursor-pointer';
+
+      document.querySelectorAll('#nominaTableBody tr').forEach(row => {
+        if (tipo === 'all' || row.dataset.tipo === tipo) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+
+    // Pestañas Contabilidad (Sección 7)
+    function switchContabTab(tabKey, btn) {
+      document.querySelectorAll('.contab-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`contab-tab-${tabKey}`).classList.remove('hidden');
+
+      document.querySelectorAll('.contab-tab-btn').forEach(b => {
+        b.className = 'contab-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-luma-espresso border border-luma-sandDark hover:bg-luma-sand transition cursor-pointer';
+      });
+      btn.className = 'contab-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-luma-espresso text-luma-cream shadow-sm transition cursor-pointer';
+    }
+
+    // Render y Filtro Libro Diario
+    function renderLibroDiario(rows) {
+      const tbody = document.getElementById('libroDiarioBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr class="${r.isMain ? 'bg-white font-semibold text-luma-espresso' : 'bg-luma-cream/40 text-luma-espressoLight'} hover:bg-luma-sand/40">
+          <td class="py-2 px-3 text-center font-mono text-[11px] text-luma-terracotta font-bold">${r.fecha ? '#' + r.asiento : ''}</td>
+          <td class="py-2 px-3 font-mono text-[11px]">${r.fecha}</td>
+          <td class="py-2 px-3 whitespace-pre">${r.concepto}</td>
+          <td class="py-2 px-3 text-right font-mono text-luma-espressoLight">${r.parcial}</td>
+          <td class="py-2 px-3 text-right font-mono text-luma-espresso">${r.debe}</td>
+          <td class="py-2 px-3 text-right font-mono text-luma-terracotta">${r.haber}</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterLibroDiario() {
+      const q = document.getElementById('diarioSearch').value.toLowerCase().trim();
+      const asientoFilter = document.getElementById('diarioAsientoSelect').value;
+
+      const filtered = libroDiarioData.filter(row => {
+        const matchAsiento = asientoFilter === 'all' || String(row.asiento) === asientoFilter;
+        const matchQuery = !q || row.concepto.toLowerCase().includes(q) || row.fecha.toLowerCase().includes(q);
+        return matchAsiento && matchQuery;
+      });
+      renderLibroDiario(filtered);
+    }
+
+    // Selector de Tarjetas de Almacén (Kardex)
+    function selectKardexGroup(groupKey, btn) {
+      document.querySelectorAll('.kardex-group-btn').forEach(b => {
+        b.className = 'kardex-group-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-sand text-luma-espresso hover:bg-luma-gold/40 cursor-pointer';
+      });
+      if (btn) {
+        btn.className = 'kardex-group-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-luma-terracotta text-white cursor-pointer';
+      }
+
+      const items = kardexData[groupKey] || [];
+      const container = document.getElementById('kardexContainer');
+      container.innerHTML = items.map(card => `
+        <div class="rounded-2xl border border-luma-sandDark overflow-hidden bg-luma-cream/30">
+          <div class="bg-luma-espresso text-luma-cream px-4 py-2.5 flex items-center justify-between">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-luma-gold">${card.title}</h4>
+            <span class="text-[10px] text-luma-sand/80">Kardex Oficial</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="bg-luma-sand text-luma-espresso font-bold">
+                  <th class="py-2 px-2">#</th>
+                  <th class="py-2 px-2">Fecha</th>
+                  <th class="py-2 px-2 text-right">Ini</th>
+                  <th class="py-2 px-2 text-right">Ent</th>
+                  <th class="py-2 px-2 text-right">Sal</th>
+                  <th class="py-2 px-2 text-right">Final</th>
+                  <th class="py-2 px-2 text-right">P.U.</th>
+                  <th class="py-2 px-2 text-right">Debe</th>
+                  <th class="py-2 px-2 text-right">Haber</th>
+                  <th class="py-2 px-2 text-right">Saldo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-luma-sand bg-white">
+                ${card.rows.map(r => `
+                  <tr class="hover:bg-luma-cream/60">
+                    <td class="py-1.5 px-2 font-bold">${r[0]}</td>
+                    <td class="py-1.5 px-2 font-mono">${r[1]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${r[2]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-emerald-800">${r[3]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-luma-terracotta">${r[4]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono font-bold">${r[5]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${r[6]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${r[7]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono">${r[8]}</td>
+                    <td class="py-1.5 px-2 text-right font-mono font-bold text-luma-espresso">${r[9]}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Renderizar Facturas CFDI
+    function renderFacturas() {
+      const grid = document.getElementById('facturasGrid');
+      grid.innerHTML = facturasData.map((f, idx) => `
+        <div class="rounded-2xl bg-luma-cream/60 border border-luma-sandDark p-4 flex flex-col justify-between hover:border-luma-terracotta transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 border-b border-luma-sandDark pb-2 mb-2">
+              <span class="px-2 py-0.5 rounded bg-luma-espresso text-luma-gold font-mono text-[10px] font-bold">CFDI #${idx + 1} · ${f.fecha}</span>
+              <span class="font-mono text-[10px] text-luma-espressoLight">${f.rfc}</span>
+            </div>
+            <h4 class="font-bold text-xs text-luma-espresso leading-snug">${f.emisor}</h4>
+            <p class="text-[11px] font-semibold text-luma-terracotta mt-1">${f.desc}</p>
+            <p class="text-[11px] text-luma-espressoLight mt-0.5">Cantidad: <strong>${f.cant}</strong> · V. Unitario: <strong>${f.pu}</strong></p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-luma-sandDark text-[11px] space-y-0.5">
+            <div class="flex justify-between"><span>Subtotal:</span><span class="font-mono">${f.sub}</span></div>
+            <div class="flex justify-between"><span>IVA 16%:</span><span class="font-mono">${f.iva}</span></div>
+            <div class="flex justify-between font-bold text-luma-espresso text-xs pt-0.5"><span>Total Pagado:</span><span class="font-mono text-luma-terracotta">${f.total}</span></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Gráficos Financieros con Chart.js (Sección 8)
+    function initFinancialCharts() {
+      const ctxRes = document.getElementById('resultadosChart');
+      if (ctxRes) {
+        new Chart(ctxRes, {
+          type: 'bar',
+          data: {
+            labels: ['Ventas', 'Costo Ventas', 'Util. Bruta', 'U. Antes ISR', 'Util. Neta'],
+            datasets: [{
+              label: 'MXN ($)',
+              data: [161656.66, 96994.42, 64662.24, 33148.00, 23203.00],
+              backgroundColor: ['#3B2820', '#7E2E2B', '#C5A582', '#A6845E', '#1E5631'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+              x: { ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      const ctxCost = document.getElementById('costosDoughnutChart');
+      if (ctxCost) {
+        new Chart(ctxCost, {
+          type: 'doughnut',
+          data: {
+            labels: [
+              'Materia Prima Directa ($41,980.00)',
+              'Mano de Obra Directa ($14,968.94)',
+              'Cargos Indirectos ($40,045.48)'
+            ],
+            datasets: [{
+              data: [41980.00, 14968.94, 40045.48],
+              backgroundColor: ['#3B2820', '#C5A582', '#7E2E2B'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { font: { size: 11, family: 'Plus Jakarta Sans' }, color: '#3B2820' }
+              }
+            }
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>
